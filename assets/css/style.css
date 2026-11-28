@@ -1334,6 +1334,23 @@ a.active {
   color: var(--text-white);
 }
 
+.post-form .form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-between;
+  align-items: center;
+  gap: 15px;
+  padding-block-start: 10px;
+}
+
+.post-form .card-date {
+  color: var(--text-slate-gray);
+  font-size: var(--fontSize-7);
+}
+
+.post-form .btn {
+  gap: 8px;
+}
 /*-----------------------------------*\
   #FOOTER
 \*-----------------------------------*/
@@ -1616,14 +1633,6 @@ a.active {
   }
 }
 
-
-
-
-
-
-
-
-
 /**
   * Responsive for larger than 768px screen 
   */
@@ -1756,6 +1765,16 @@ a.active {
   .recent-post .container {
     grid-template-columns: 1fr 0.6fr;
     align-items: flex-start;
+  }
+
+    /**
+    * CREATE POST FORM
+    */
+
+  .post-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
   }
 
 
