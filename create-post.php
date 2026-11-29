@@ -20,7 +20,28 @@
 		$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 	}
 
-	// 3. only verify CSRF and process inputs on POST submission
+	// 3. fetch valid tags first - validation and rendering checkboxes
+	$stmt = $pdo->query('
+			SELECT id, name 
+			FROM tags
+			ORDER BY name ASC
+		');
+	$tags = $stmt->fetchAll();
+
+	// filter valid tags 
+	$valid_tags_ids = array_map('intval', array_column($tags, 'id'));
+	
+	// default values
+	$errors = [];
+	$title = '';
+	$badge = '';
+	$author = 'Patrik';
+	$image = '/assets/images/recent-post-1.jpg';
+	$full_text = '';
+	$selected_tags = [];
+
+	// 4. process POST submission
+
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 		if ( 
@@ -28,28 +49,89 @@
 	   		!hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token'] )    
 	    ) {
 			http_response_code(403);
-			exit;	
+			exit('Invalid CSRF token');	
 		}
 
 		// sanitize and handle NULL values
-		// INSERT INTO articles + lastInsertId()
-		// loop through tags[] into article_tag
-		// wrap both queries in transaction (beginTranscation() / commit())
+		$title     = trim($_POST['title'] ?? '');
+		$badge     = trim($_POST['badge'] ?? '');
+		$author    = trim($_POST['author'] ?? '');
+		$image     = trim($_POST['image'] ?? '');
+		$full_text = trim($_POST['full_text'] ?? '');
 
+		// keep only tag IDs that actually exist in tag table
+		$raw_tags = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : [];
+
+		$selected_tags = array_values(array_intersect(
+			array_map('intval', $raw_tags), 
+			$valid_tags_ids
+		));
+
+		if ($title === '') {
+			$errors[] = 'Article title is required';
+		}
+
+		if ($full_text === '') {
+			$errors[] = 'Full text is required';
+		}
+
+		if (empty($errors)) {
+			$word_count = str_word_count($full_text);
+
+			try {
+
+				$pdo->beginTransaction();
+
+				// INSERT INTO articles + lastInsertId()
+				$insert_article = $pdo->prepare('
+					INSERT INTO articles (full_text, title, image, badge, author, word_count, published_at)
+					VALUES(:full_text, :title, :image, :badge, :author, :word_count, NOW() ) 
+					');
+
+				$insert_article->execute([       
+					 ':full_text'  => $full_text,
+				     ':title'      => $title, 
+				     ':image'      => $image !== '' ? $image : null,
+				     ':badge'      => $badge !== '' ? $badge : null,
+				     ':author'     => $author !== '' ? $author : null,
+					 ':word_count' => $word_count
+				]);
+
+				$new_article_id = (int) $pdo->lastInsertId();
+
+				// insert selected tags into pivot table
+				if ( ! empty( $selected_tags )) {
+					$insert_tag = $pdo->prepare('
+						INSERT INTO article_tag (article_id, tag_id)
+						VALUES (:article_id, :tag_id)
+					');
+				// loop through tags[] into article_tag
+					foreach ( $selected_tags as $tag_id  ) {
+						$insert_tag->execute([
+							':article_id' => $new_article_id,
+							':tag_id'     => $tag_id
+						]);
+					}
+				}
+				// wrap both queries in transaction (beginTranscation() / commit())
+				$pdo->commit();
+
+				// Redirect to the newly published article (Post -> Redirect -> Get)
+				header('Location: article.php?id=' . $new_article_id);
+				exit;
+			}
+
+			catch (Throwable $e){
+				if ($pdo->inTransaction()) {
+					$pdo->rollBack();
+				}
+				error_log('Create post error: ' . $e->getMessage());
+				$errors[] = 'Could not save article. Please try again.';
+			}
+		}
 	}
 
-
-
-	// 4. fetch valid tags first - validation and rendering checkboxes
-	$stmt = $pdo->query('
-			SELECT id, name 
-			FROM tags
-			ORDER BY name ASC
-		');
-	$tags = $stmt->fetchAll();
-	$valid_tags_id = array_map('intval', array_column($tags, 'id'));
-	
-	include_once 'includes/header.php'; 
+include_once  'includes/header.php'; 
 ?>
 
 <main>
@@ -58,6 +140,16 @@
 			<h1 class="headline headline-2 section-title">
 				<span class="span">Create new post</span>
 			</h1>
+
+			<?php if ( ! empty($errors)):  ?>
+				<div class="form-errors card" role="alert">
+					<ul class="form-errors-list">
+						<?php foreach ($errors as $error): ?>
+							<li><?= htmlspecialchars($error) ?></li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endif; ?>
 
 			<form action="create-post.php" method="POST" class="post-form card">
 					<input type="hidden" name="csrf_token" 

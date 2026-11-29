@@ -1351,6 +1351,26 @@ a.active {
 .post-form .btn {
   gap: 8px;
 }
+
+.form-errors {
+  padding: 16px 20px;
+  border-radius: var(--radius-8);
+  border-color: hsla(0, 80%, 60%, 0.45);
+  background-color: hsla(0, 80%, 60%, 0.1);
+  color: #ff6b6b;
+  font-size: var(--fontSize-6);
+  margin-block-start: 20px;
+}
+
+.form-errors-list {
+  display: grid;
+  gap: 6px;
+}
+
+.form-errors-list li {
+  list-style: disc;
+  margin-inline-start: 18px;
+}
 /*-----------------------------------*\
   #FOOTER
 \*-----------------------------------*/
