@@ -1,6 +1,8 @@
 <?php 
 declare(strict_types=1);
+
 require_once __DIR__ . "/includes/config.php";
+
 require 'classes/Article.php';
 require 'classes/ArticleCollection.php';
 require 'includes/db.php';

@@ -29,7 +29,7 @@ if ($article_id) {
 
 // missing or invalid current_id - redirect it
 // id is not valid number or wasn't found in the database
-if (!$article) {
+if ( ! $article) {
 	// wait 3 seconds, then navigate to index.php
 	header( "Refresh: 3; url=index.php" );
 ?>
@@ -61,6 +61,17 @@ if (!$article) {
 <main data-article-id="<?= (int)$article->id ?>">
 	<div class="container">
 		<section class="section article-single">
+
+			<?php if ( can_edit() ): ?>
+				<div class="article-admin-actions">
+					<a href="edit-post.php?id=<?= (int)$article->id ?>" 
+					   class="btn btn-primary">
+					<ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+					<span class="span">Edit article</span>
+					</a>
+				</div>
+			<?php endif; ?>
+
 			<?php if ($article->image): ?>
 				<figure class="card-banner img-holder article-hero" style="--width: 1602; --height: 903;">
 					<img src="<?= htmlspecialchars($article->image) ?>" width="1602" height="903" alt="<?= htmlspecialchars($article->title) ?>" class="img-cover">

@@ -881,6 +881,18 @@ body.nav-active {
   margin-block-end: 20px;
 }
 
+.article-single .article-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 20px;
+}
+
+.article-single .article-admin-actions .btn {
+  gap: 8px;
+}
+
 /*------------------------------------*\
 #COMMENTS SECTION
 \*-------------------------------------*/
