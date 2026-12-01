@@ -94,8 +94,29 @@
 
 	// update the article and sync article_tag on POST
 
-	if (empty($errors))
+	if (empty($errors) && $_SERVER['REQUEST_METHOD'] === 'POST')
 	{
+		// verify csrf token
+		if ( ! isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) ||  
+			 ! hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token'] ))
+			{
+				http_response_code(403);
+				exit("Invalid CSRF token");
+			}
+
+		// read post 
+		   $title      = trim($_POST['title'] ?? '');
+		   $full_text  = trim($_POST['full_text'] ?? '');
+		   $image      = trim($_POST['image'] ?? '');
+		   $badge      = trim($_POST['badge'] ?? '');
+		   $author     = trim($_POST['author'] ?? '');
+
+		$raw_tags = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : [];
+
+		$selected_tags = array_values(array_intersect(
+			array_map('intval', $raw_tags), 
+			$valid_tags_id));
+
 		$word_count = str_word_count($full_text);
 
 		try {
@@ -149,7 +170,7 @@
 
 			$pdo->commit();
 
-			header('Location: index.php?id=' . $article_id);
+			header('Location: article.php?id=' . $article_id);
 			exit;
 		}
 		catch(Throwable $e) {
@@ -187,68 +208,79 @@
 			<form action="edit-post.php?id=<?= (int) $article->id ?>" 
 				  method="POST" 
 				  class="post-form card">
-					<input type="hidden" name="csrf_token" 
-		       			   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
-					>
+				<input type="hidden" name="csrf_token" 
+	       			   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+				>
 
+				<div class="form-group">
+					<label for="title" class="form-label">Article title</label>
+					<input type="text" id="title" name="title" class="input-field"       value="<?= htmlspecialchars($title) ?>"placeholder="Enter title..." required>		
+				</div>
+
+				<div class="form-row">
 					<div class="form-group">
-						<label for="title" class="form-label">Article title</label>
-						<input type="text" id="title" name="title" class="input-field"       value="<?= htmlspecialchars($title) ?>"placeholder="Enter title..." required>		
-					</div>
-
-					<div class="form-row">
-						<div class="form-group">
-							<label for="badge" class="form-label">Badge</label>
-							<input type="text" id="badge" name="badge" class="input-field" placeholder="e.g Working Tips">
-						</div>
-
-						<div class="form-group">
-							<label for="author" class="form-label">Author</label>
-							<input type="text" id="author" name="author" class="input-field" value="Patrik">
-						</div>
+						<label for="badge" class="form-label">Badge</label>
+						<input type="text" id="badge" name="badge" 
+							   class="input-field"
+							   value="<?= htmlspecialchars($badge) ?>"
+							   placeholder="e.g Working Tips">
 					</div>
 
 					<div class="form-group">
-						<label for="image" class="form-label">Cover Image path</label>
-						<input type="text" id="image" name="image" class="input-field" value="./assets/images/recent-post-1.jpg">
+						<label for="author" class="form-label">Author</label>
+						<input type="text" id="author" name="author" 
+							   class="input-field" 
+							   value="<?= htmlspecialchars($author) ?>">
 					</div>
+				</div>
 
-					<div class="form-group">
-						<span class="form-label">Topics / Tags</span>
-						<div class="tag-selector">
-							<?php foreach ($tags as $tag): ?>
+				<div class="form-group">
+					<label for="image" class="form-label">Cover Image path</label>
+					<input type="text" id="image" name="image" class="input-field" value="<?= htmlspecialchars($image) ?>">
+				</div>
+
+				<div class="form-group">
+					<span class="form-label">Topics / Tags</span>
+					<div class="tag-selector">
+						<?php foreach ($tags as $tag): ?>
 							<label class="tag-checkbox" >
 								<input type="checkbox" 
 								       value="<?= (int)$tag['id'] ?>"
-								       name="tags[]">
+								       name="tags[]"
+								       <?= in_array((int)$tag['id'], $selected_tags, true) ? 'checked' : '' ?>>
 								<span> <?= htmlspecialchars($tag['name']) ?> </span>
 							</label>
-							<?php endforeach; ?>	
-						</div>
+						<?php endforeach; ?>	
 					</div>
+				</div>
 
-					<!-- full article body -->
-					<div class="form-group">
-						<label for="full_text" class="form-label">Content</label>
-				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required></textarea>
-					</div>
+				<!-- full article body -->
+				<div class="form-group">
+					<label for="full_text" class="form-label">Content</label>
+			    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?= htmlspecialchars($full_text)?></textarea>
+				</div>
 
-					<div class="form-footer">
-						<time class="card-date" datetime="<?= htmlspecialchars(date('Y-m-d\TH:i')) ?>">
-							Publishing on <?= htmlspecialchars(date('d F Y, H:i')) ?>
-						</time>
+				<div class="form-footer">
+						<a href="article.php?id=<?= (int)$article->id ?>"
+						   class="cancel-comment">
+						   Cancel
+						</a>
 
 						<button type="submit" class="btn btn-primary">
 							<span class="span">Save Changes</span>
-							<ion-icon name="paper-plane-outline" aria-hidden="true"></ion-icon>
+							<ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
 						</button>
-					</div>
+				</div>
 			</form>
 		</section>
 	</div>
 </main>
 
-<?php include_once __DIR__ . '/includes/footer.php' ?>
+<?php 
+	// fetch categories for footer
+	$tags_array = array_column($tags, 'name');
+
+include_once __DIR__ . '/includes/footer.php' ?>
 
 
 

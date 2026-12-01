@@ -1305,6 +1305,20 @@ a.active {
   line-height: var(--lineHeight-2);
 }
 
+.post-form .btn {
+  gap: 8px;
+}
+
+.post-form .btn ion-icon {
+  font-size: 1.8rem;
+  --ionicon-stroke-width: 55px;
+}
+
+.post-form .btn:is(:hover, :focus-visible) {
+  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+}
+
 /* Tag checkboxes as clickable pills */
 .tag-selector {
   display: flex;
