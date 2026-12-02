@@ -893,6 +893,20 @@ body.nav-active {
   gap: 8px;
 }
 
+.btn-danger {
+  background-image: none;
+  background-color: hsla(0, 80%, 60%, 0.14);
+  border: 1px solid hsla(0, 80%, 60%, 0.45);
+  color: #ff6b6b;
+  padding: 8px 16px;
+  border-radius: var(--radius-6);
+}
+
+.btn-danger:is(:hover, :focus-visible) {
+  background-color: hsla(0, 80%, 60%, 0.25);
+  border-color: #ff6b6b;
+}
+
 /*------------------------------------*\
 #COMMENTS SECTION
 \*-------------------------------------*/

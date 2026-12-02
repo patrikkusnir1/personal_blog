@@ -546,6 +546,18 @@ $(document).on("submit", ".delete-comment-form", function(event) {
     });
 });
 
+// deleting articles 
+$('.delete-article-form').on('submit', function( event ) {
+    
+
+    const confirmed = confirm("Are you sure to permanently delete this article?");
+
+    if ( ! confirmed ) {
+        event.preventDefault();
+    }
+    
+})
+
 
 
 

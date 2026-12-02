@@ -66,9 +66,24 @@ if ( ! $article) {
 				<div class="article-admin-actions">
 					<a href="edit-post.php?id=<?= (int)$article->id ?>" 
 					   class="btn btn-primary">
-					<ion-icon name="create-outline" aria-hidden="true"></ion-icon>
-					<span class="span">Edit article</span>
+						<ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+						<span class="span">Edit article</span>
 					</a>
+
+					<form action="delete-post.php" method="POST" class="delete-article-form">
+						<input type="hidden" name="article_id"
+						value="<?= (int)$article->id ?>" 
+						>
+						<input type="hidden" name="csrf_token"
+						value="<?= $_SESSION['csrf_token'] ?>" 
+						>
+
+						<button type="submit" class="btn btn-danger">
+							<ion-icon name="trash-outline" aria-hidden="true">
+							</ion-icon>
+							<span class="span">Delete article</span>
+						</button>
+					</form>
 				</div>
 			<?php endif; ?>
 
