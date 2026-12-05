@@ -2,9 +2,12 @@
 	declare(strict_types=1);
 	session_start();
 
+	use function Tamtamchik\SimpleFlash\flash;
+
 	ini_set( 'display_errors', '1' );
 	error_reporting(E_ALL);
 
+	require_once __DIR__ . '/vendor/autoload.php';
 	require_once __DIR__ . '/includes/functions.php';
 	require_once __DIR__ . '/includes/db.php';
 	require_once __DIR__ . '/classes/Article.php';
@@ -111,77 +114,91 @@
 		   $badge      = trim($_POST['badge'] ?? '');
 		   $author     = trim($_POST['author'] ?? '');
 
+		if ( $title === '' )
+		{
+			$errors[] = 'Article title is required';
+		}
+
+		if ( $full_text === '' )
+		{
+			$errors[] = 'Content is required';
+		}
+
 		$raw_tags = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : [];
 
 		$selected_tags = array_values(array_intersect(
 			array_map('intval', $raw_tags), 
 			$valid_tags_id));
 
-		$word_count = str_word_count($full_text);
+		if ( empty($errors) )
+		{
+			$word_count = str_word_count($full_text);
 
-		try {
-			$pdo->beginTransaction();
+			try {
+				$pdo->beginTransaction();
 
-			// update the main article row
-			$update_article = $pdo->prepare('
-					UPDATE articles 
-					SET title      = :title,
-						full_text  = :full_text,
-						image      = :image, 
-						badge      = :badge, 
-						word_count = :word_count,
-						author     = :author 
-					WHERE id = :id
-				');
-			$update_article->execute([
-					':title'      => $title, 
-					':full_text'  => $full_text,
-					'image'       => $image !== '' ? $image : null, 
-					':badge'      => $badge !== '' ? $badge : null, 
-					':word_count' => $word_count,
-					':author'     => $author !== '' ? $author : null,
-					':id'         => $article_id,
-			]);
-			// Clear old tag links in pivot table
-			$deleted_tags = $pdo->prepare('
-							DELETE FROM article_tag
-							WHERE article_id = :article_id
-							');
-			$deleted_tags->execute([
-							':article_id' => $article_id
-				]);
-
-			// Reinsert currently checked tags
-			if ( ! empty($selected_tags) )
-			{
-				$insert_tag = $pdo->prepare('
-					INSERT INTO article_tag (article_id, tag_id)
-					VALUES (:article_id, :tag_id)
+				// update the main article row
+				$update_article = $pdo->prepare('
+						UPDATE articles 
+						SET title      = :title,
+							full_text  = :full_text,
+							image      = :image, 
+							badge      = :badge, 
+							word_count = :word_count,
+							author     = :author 
+						WHERE id = :id
 					');
-
-				foreach( $selected_tags as $tag_id )
-				{
-					$insert_tag->execute([
-						':article_id' => $article_id,
-						':tag_id'     => $tag_id
+				$update_article->execute([
+						':title'      => $title, 
+						':full_text'  => $full_text,
+						'image'       => $image !== '' ? $image : null, 
+						':badge'      => $badge !== '' ? $badge : null, 
+						':word_count' => $word_count,
+						':author'     => $author !== '' ? $author : null,
+						':id'         => $article_id,
+				]);
+				// Clear old tag links in pivot table
+				$deleted_tags = $pdo->prepare('
+								DELETE FROM article_tag
+								WHERE article_id = :article_id
+								');
+				$deleted_tags->execute([
+								':article_id' => $article_id
 					]);
+
+				// Reinsert currently checked tags
+				if ( ! empty($selected_tags) )
+				{
+					$insert_tag = $pdo->prepare('
+						INSERT INTO article_tag (article_id, tag_id)
+						VALUES (:article_id, :tag_id)
+						');
+
+					foreach( $selected_tags as $tag_id )
+					{
+						$insert_tag->execute([
+							':article_id' => $article_id,
+							':tag_id'     => $tag_id
+						]);
+					}
 				}
-			}
 
-			$pdo->commit();
-
-			header('Location: article.php?id=' . $article_id);
-			exit;
-		}
-		catch(Throwable $e) {
-			if ($pdo->inTransaction())
-			{
-				$pdo->rollBack();
+				$pdo->commit();
+				flash()->success('Succesfully edited article');
+				header('Location: article.php?id=' . $article_id);
+				exit;
 			}
-			error_log('Post has not been edited: ' . $e->getMessage());
-			$errors[] = 'Could not update article. Please try again';
+			catch( Throwable $e ) {
+				if ( $pdo->inTransaction() )
+				{
+					$pdo->rollBack();
+				}
+				error_log('Post has not been edited: ' . $e->getMessage());
+				$errors[] = 'Could not update article. Please try again';
+			}
 		}
 	}
+		
 
 	// HTML markup
 	

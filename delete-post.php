@@ -5,9 +5,12 @@
 	ini_set( 'display_errors', '1');
 	error_reporting(E_ALL);
 
+	require_once __DIR__ . '/vendor/autoload.php';
 	require_once __DIR__ . '/includes/functions.php';
 	require_once __DIR__ . '/includes/db.php';
 	// require_once __DIR__ . 'classes/Article.php';
+
+	use function Tamtamchik\SimpleFlash\flash;
 
 	// 1. Only allow POST requests from an admin
 	if ( ! can_edit() || ($_SERVER['REQUEST_METHOD'] !== "POST") )
@@ -52,6 +55,7 @@
 
 		$pdo->commit();
 
+		flash()->info('Article deleted');
 		header('Location: index.php');
 
 		exit();

@@ -1,4 +1,13 @@
-<?php require_once __DIR__ . '/functions.php' ?>
+<?php 
+if ( session_status() === PHP_SESSION_NONE ) {
+    session_start();
+}
+
+require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use function Tamtamchik\SimpleFlash\flash;
+?>
 
 
 <!DOCTYPE html>
@@ -96,6 +105,7 @@
                         <a href="index.php#contact" class="navbar-link hover-1" data-nav-toggler>Contact</a>
                     </li>
                 </ul>
+                
                 <?php if (can_edit()): ?>
                 <div class="navbar-bottom">
                     <div class="profile-card">
@@ -116,7 +126,7 @@
                                 <a class="navbar-bottom-link hover-1">Articles Saved</a>
                             </li>
                             <li>
-                                <a href="includes/create-post.php" 
+                                <a href="create-post.php" 
                                    class="navbar-bottom-link hover-1"
                                 >
                                    Add New Post
@@ -148,3 +158,14 @@
             </button>
         </div>
     </header>
+
+    <?php 
+    $flash_output = function_exists('Tamtamchik\SimpleFlash\flash')
+            ? flash()->display() 
+            : '';
+    ?>
+    <?php if ( $flash_output !== '' ): ?>
+        <div class="container flash-container">
+            <?= $flash_output ?>
+        </div>
+    <?php endif; ?>

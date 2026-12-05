@@ -1,10 +1,13 @@
 <?php 
 	declare(strict_types=1);
+
 	session_start();
 
+	use function Tamtamchik\SimpleFlash\flash;
 	ini_set( 'display_errors','1' );
 	error_reporting(E_ALL);
 
+	require_once __DIR__ . '/vendor/autoload.php';
 	require_once __DIR__ . '/includes/functions.php';
 	require_once __DIR__ . '/includes/db.php';
 
@@ -117,6 +120,7 @@
 				$pdo->commit();
 
 				// Redirect to the newly published article (Post -> Redirect -> Get)
+				flash()->success('Article published successfully');
 				header('Location: article.php?id=' . $new_article_id);
 				exit;
 			}

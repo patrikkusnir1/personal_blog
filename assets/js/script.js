@@ -558,6 +558,16 @@ $('.delete-article-form').on('submit', function( event ) {
     
 })
 
+// fading out flash messages
+const $flash = $('.flash-container');
+if ($flash.length) {
+    setTimeout(function () {
+        $flash.fadeOut(400, function() {
+            $(this).remove();
+        });
+    }, 4000)
+}
+
 
 
 

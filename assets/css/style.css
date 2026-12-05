@@ -468,8 +468,31 @@ body.nav-active {
 .copyright-text {
   color: var(--text-alice-blue);
   font-size: var(--fontSize-8);
-
 }
+
+.flash-container {
+  padding-block-start: 110px;
+  margin-block-end: -70px;
+}
+
+.flash-container .alert {
+  padding: 14px 20px;
+  border-radius: var(--radius-8);
+  background-color: var(--bg-prussian-blue);
+  border: 1px solid var(--bg-carolina-blue);
+  color: var(--text-alice-blue);
+  font-size: var(--fontSize-6);
+  box-shadow: var(--shadow-2);
+}
+
+.flash-container .alert-danger,
+.flash-container .alert-error {
+  border-color: hsla(0, 80%, 60%, 0.5);
+  background-color: hsla(0, 80%, 60%, 0.12);
+  color: #ff6b6b;
+}
+
+
 
 /*-----------------------------------*\
   #HERO
@@ -1377,7 +1400,7 @@ a.active {
 .post-form .form-footer {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-between;
+  justify-content: space-between;
   align-items: center;
   gap: 15px;
   padding-block-start: 10px;
