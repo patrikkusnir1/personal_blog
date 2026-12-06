@@ -1,6 +1,9 @@
 <?php 
+if ( !isset($config) || !is_array($config) )
+{
+	$config = require_once __DIR__ . '/config.php';
+}
 
-$config   = require __DIR__ . '/config.php';
 $host     = $config['host'];
 $dbname   = $config['dbname'];
 $user     = $config['user'];

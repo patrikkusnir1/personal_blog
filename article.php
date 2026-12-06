@@ -1,62 +1,23 @@
 <?php 
-session_start();
+	declare(strict_types=1);
+	require_once __DIR__ . '/includes/init.php';
 
-// generate random csfr token
-if (empty($_SESSION['csrf_token'])) {
-	$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+	// validate id
+	$article_id = validate_id(INPUT_GET, 'id');
 
-require "includes/db.php";
-require "classes/Article.php";
+	$article = null;
 
-// validate id
-$options = [
-			"options" => [
-				"min_range" => 1
-			]
-		];
+	if ($article_id) {
+		$article = Article::findById($pdo, $article_id);
+	}
 
-$article_id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT, $options);
+	// missing or invalid current_id - redirect it
+	// id is not valid number or wasn't found in the database
+	if ( ! $article) {
+		render_not_found();
+	}
 
-
-
-$article = null;
-
-
-if ($article_id) {
-	$article = Article::findById($pdo, $article_id);
-}
-
-// missing or invalid current_id - redirect it
-// id is not valid number or wasn't found in the database
-if ( ! $article) {
-	// wait 3 seconds, then navigate to index.php
-	header( "Refresh: 3; url=index.php" );
-?>
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8">
-		<meta http-equiv="refresh" content="3;url=index.php">
-		<title>Article not found</title>
-		<link rel="stylesheet" href="assets/css/style.css">
-	</head>
-	<body style="display: flex; justify-content: center; align-items: center; min-height: 100vh; text-align: center;">
-		<div class="card" style="padding: 40px; border-radius: var(--radius-16);">
-			<h2 class="headline headline-2" style="margin-bottom: 10px;">
-				Article not found
-			</h2>
-			<p style="color: var(--text-wild-blue-yonder);">
-				Redirecting you to the homepage in 3 seconds...
-			</p>
-		</div>
-	</body>
-</html>
-<?php
-	exit; 
-}?>
-
-<?php include "includes/header.php" ?>
+	include_once __DIR__ . "/includes/header.php" ?>
 
 <main data-article-id="<?= (int)$article->id ?>">
 	<div class="container">
@@ -75,7 +36,7 @@ if ( ! $article) {
 						value="<?= (int)$article->id ?>" 
 						>
 						<input type="hidden" name="csrf_token"
-						value="<?= $_SESSION['csrf_token'] ?>" 
+						value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>" 
 						>
 
 						<button type="submit" class="btn btn-danger">
@@ -120,8 +81,10 @@ if ( ! $article) {
 	        			<p class="card-title">
 	        				<?= htmlspecialchars($article->author ?? 'Unknown author') ?>
 	        			</p>
-	        			<time class="card-date" datetime="<?= htmlspecialchars($article->date) ?>">
-	        				<?= date("d F Y", strtotime($article->date)) ?>
+	        			<time class="card-date" 
+	        			      datetime="<?= htmlspecialchars($article->date) ?>"
+	        			>
+	        				<?= date(DATE_FORMAT_POST, strtotime($article->date)) ?>
 	        			</time>
 	        		</div>
 	        	</div>
@@ -206,7 +169,9 @@ if ( ! $article) {
 
 										<time class="card-date" 
 											  datetime="<?= $comment['created_at'] ?>">
-											 <?= date('d F Y, H:i', strtotime($comment['created_at']) )?>
+											 <?= date(DATE_FORMAT_DATETIME, 
+											 	 strtotime($comment['created_at']) )
+											 ?>
 										</time>
 									</div>
 								</div>
@@ -257,6 +222,8 @@ if ( ! $article) {
 	$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
 
 
-include "includes/footer.php"; ?>
+	include_once __DIR__ . "/includes/footer.php"; 
+
+?>
 
 

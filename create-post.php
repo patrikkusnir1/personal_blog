@@ -1,15 +1,9 @@
 <?php 
 	declare(strict_types=1);
+	require_once __DIR__ . '/includes/init.php';
 
-	session_start();
 
 	use function Tamtamchik\SimpleFlash\flash;
-	ini_set( 'display_errors','1' );
-	error_reporting(E_ALL);
-
-	require_once __DIR__ . '/vendor/autoload.php';
-	require_once __DIR__ . '/includes/functions.php';
-	require_once __DIR__ . '/includes/db.php';
 
 	// 1. Check admin rights first
 	if ( ! can_edit() ) 
@@ -18,10 +12,7 @@
 		exit;
 	}
 
-	// 2. generate csrf token 32 characters
-	if ( empty($_SESSION['csrf_token']) ) {
-		$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-	}
+	// 2. generate csrf token 32 characters - in init.php
 
 	// 3. fetch valid tags first - validation and rendering checkboxes
 	$stmt = $pdo->query('
@@ -38,8 +29,8 @@
 	$errors = [];
 	$title = '';
 	$badge = '';
-	$author = 'Patrik';
-	$image = '/assets/images/recent-post-1.jpg';
+	$author = DEFAULT_AUTHOR;
+	$image = DEFAULT_POST_IMAGE;
 	$full_text = '';
 	$selected_tags = [];
 
@@ -47,77 +38,23 @@
 
 	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-		if ( 
-			!isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) ||
-	   		!hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token'] )    
-	    ) {
-			http_response_code(403);
-			exit('Invalid CSRF token');	
-		}
+		
+		verify_csrf_token();
 
-		// sanitize and handle NULL values
-		$title     = trim($_POST['title'] ?? '');
-		$badge     = trim($_POST['badge'] ?? '');
-		$author    = trim($_POST['author'] ?? '');
-		$image     = trim($_POST['image'] ?? '');
-		$full_text = trim($_POST['full_text'] ?? '');
+		['data' => $data, 'errors' => $errors] = 
+			validate_article_input($_POST, $valid_tags_ids);
 
-		// keep only tag IDs that actually exist in tag table
-		$raw_tags = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : [];
+		$title         = $data['title'];
+        $badge         = $data['badge'];
+        $author        = $data['author'];
+        $image         = $data['image'];
+        $full_text     = $data['full_text'];
+        $selected_tags = $data['tags'];
 
-		$selected_tags = array_values(array_intersect(
-			array_map('intval', $raw_tags), 
-			$valid_tags_ids
-		));
-
-		if ($title === '') {
-			$errors[] = 'Article title is required';
-		}
-
-		if ($full_text === '') {
-			$errors[] = 'Full text is required';
-		}
-
-		if (empty($errors)) {
-			$word_count = str_word_count($full_text);
-
+		if (empty($errors))
+		{
 			try {
-
-				$pdo->beginTransaction();
-
-				// INSERT INTO articles + lastInsertId()
-				$insert_article = $pdo->prepare('
-					INSERT INTO articles (full_text, title, image, badge, author, word_count, published_at)
-					VALUES(:full_text, :title, :image, :badge, :author, :word_count, NOW() ) 
-					');
-
-				$insert_article->execute([       
-					 ':full_text'  => $full_text,
-				     ':title'      => $title, 
-				     ':image'      => $image !== '' ? $image : null,
-				     ':badge'      => $badge !== '' ? $badge : null,
-				     ':author'     => $author !== '' ? $author : null,
-					 ':word_count' => $word_count
-				]);
-
-				$new_article_id = (int) $pdo->lastInsertId();
-
-				// insert selected tags into pivot table
-				if ( ! empty( $selected_tags )) {
-					$insert_tag = $pdo->prepare('
-						INSERT INTO article_tag (article_id, tag_id)
-						VALUES (:article_id, :tag_id)
-					');
-				// loop through tags[] into article_tag
-					foreach ( $selected_tags as $tag_id  ) {
-						$insert_tag->execute([
-							':article_id' => $new_article_id,
-							':tag_id'     => $tag_id
-						]);
-					}
-				}
-				// wrap both queries in transaction (beginTranscation() / commit())
-				$pdo->commit();
+				$new_article_id = Article::create($pdo, $data, $selected_tags);
 
 				// Redirect to the newly published article (Post -> Redirect -> Get)
 				flash()->success('Article published successfully');
@@ -126,16 +63,13 @@
 			}
 
 			catch (Throwable $e){
-				if ($pdo->inTransaction()) {
-					$pdo->rollBack();
-				}
 				error_log('Create post error: ' . $e->getMessage());
 				$errors[] = 'Could not save article. Please try again.';
 			}
-		}
+		}	
 	}
 
-include_once  'includes/header.php'; 
+include_once __DIR__ . '/includes/header.php'; 
 ?>
 
 <main>
@@ -162,36 +96,48 @@ include_once  'includes/header.php';
 
 					<div class="form-group">
 						<label for="title" class="form-label">Article title</label>
-						<input type="text" id="title" name="title" class="input-field"       placeholder="Enter title..." required>		
+						<input type="text" id="title" name="title" class="input-field"       placeholder="Enter title..." required 
+						       value="<?= htmlspecialchars($title) ?>">		
 					</div>
 
 					<div class="form-row">
 						<div class="form-group">
 							<label for="badge" class="form-label">Badge</label>
-							<input type="text" id="badge" name="badge" class="input-field" placeholder="e.g Working Tips">
+							<input type="text" id="badge" name="badge" class="input-field" placeholder="e.g Working Tips"
+							value="<?= htmlspecialchars($badge) ?>">
 						</div>
 
 						<div class="form-group">
 							<label for="author" class="form-label">Author</label>
-							<input type="text" id="author" name="author" class="input-field" value="Patrik">
+							<input type="text" id="author" name="author" class="input-field"
+							value="<?= htmlspecialchars($author) ?>" 
+							>
 						</div>
 					</div>
 
 					<div class="form-group">
 						<label for="image" class="form-label">Cover Image path</label>
-						<input type="text" id="image" name="image" class="input-field" value="./assets/images/recent-post-1.jpg">
+						<input type="text" id="image" name="image" class="input-field" value="<?= htmlspecialchars($image) ?>">
 					</div>
 
 					<div class="form-group">
 						<span class="form-label">Topics / Tags</span>
 						<div class="tag-selector">
 							<?php foreach ($tags as $tag): ?>
-							<label class="tag-checkbox" >
-								<input type="checkbox" 
-								       value="<?= (int)$tag['id'] ?>"
-								       name="tags[]">
-								<span> <?= htmlspecialchars($tag['name']) ?> </span>
-							</label>
+								<label class="tag-checkbox" >
+									<input type="checkbox" 
+									       value="<?= (int)$tag['id'] ?>"
+									       name="tags[]" 
+									       <?= 
+										       in_array(
+										       	(int)$tag['id'], $selected_tags, true) 
+										       	? 'checked' 
+										       	: '' 
+									       	?>
+									       >
+									       
+									<span> <?= htmlspecialchars($tag['name']) ?> </span>
+								</label>
 							<?php endforeach; ?>	
 						</div>
 					</div>
@@ -199,12 +145,14 @@ include_once  'includes/header.php';
 					<!-- full article body -->
 					<div class="form-group">
 						<label for="full_text" class="form-label">Content</label>
-				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required></textarea>
+				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?=htmlspecialchars($full_text)?></textarea>
 					</div>
 
 					<div class="form-footer">
-						<time class="card-date" datetime="<?= htmlspecialchars(date('Y-m-d\TH:i')) ?>">
-							Publishing on <?= htmlspecialchars(date('d F Y, H:i')) ?>
+						<time class="card-date" 
+							  datetime="<?= htmlspecialchars(date('Y-m-d\TH:i')) ?>">
+							Publishing on 
+							<?= htmlspecialchars(date(DATE_FORMAT_DATETIME)) ?>
 						</time>
 
 						<button type="submit" class="btn btn-primary">
@@ -217,7 +165,10 @@ include_once  'includes/header.php';
 	</div>
 </main>
 
-<?php include_once __DIR__ . '/includes/footer.php' ?>
+<?php 
+// fetch categories for footer
+	$tags_array = array_column($tags, 'name');
+	include_once __DIR__ . '/includes/footer.php' ?>
 
 
 

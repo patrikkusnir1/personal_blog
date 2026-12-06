@@ -142,6 +142,6 @@
                 ?>
             </nav>
         </div>
-        <?php require 'includes/sidebar.php' ?>
+        <?php require_once __DIR__ . '/sidebar.php' ?>
     </div>
 </section>

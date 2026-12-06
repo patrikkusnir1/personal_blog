@@ -1,16 +1,9 @@
 <?php
 	declare(strict_types=1);
-	session_start();
+
+	require_once __DIR__ . '/includes/init.php';
 
 	use function Tamtamchik\SimpleFlash\flash;
-
-	ini_set( 'display_errors', '1' );
-	error_reporting(E_ALL);
-
-	require_once __DIR__ . '/vendor/autoload.php';
-	require_once __DIR__ . '/includes/functions.php';
-	require_once __DIR__ . '/includes/db.php';
-	require_once __DIR__ . '/classes/Article.php';
 
 	// 1. Check admin rights
 	if ( ! can_edit() )
@@ -18,20 +11,10 @@
 		header('Location: index.php');
 		exit;
 	}
-	// 2. generate CSRF token
-	if ( empty($_SESSION['csrf_token'] ) )
-	{
-		$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-	}
+	// 2. generate CSRF token - in init.php
 
 	// 3. validate article ID and load existing post
-	$options = [
-		'options' => [
-			'min_range' => 1,
-		],
-	];
-
-	$article_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, $options);
+	$article_id = validate_id(INPUT_GET, 'id');
 
 	if ( ! $article_id )
 	{
@@ -43,29 +26,7 @@
 
 	if ( ! $article )
 	{
-		header( "Refresh: 3; url=index.php" );
-	?>
-	<!DOCTYPE html>
-	<html lang="en">
-		<head>
-			<meta charset="UTF-8">
-			<meta http-equiv="refresh" content="3;url=index.php">
-			<title>Article not found</title>
-			<link rel="stylesheet" href="assets/css/style.css">
-		</head>
-		<body style="display: flex; justify-content: center; align-items: center; min-height: 100vh; text-align: center;">
-			<div class="card" style="padding: 40px; border-radius: var(--radius-16);">
-				<h2 class="headline headline-2" style="margin-bottom: 10px;">
-					Article not found
-				</h2>
-				<p style="color: var(--text-wild-blue-yonder);">
-					Redirecting you to the homepage in 3 seconds...
-				</p>
-			</div>
-		</body>
-	</html>
-	<?php
-		exit; 
+		render_not_found();
 	}
 
 	// 4. Fetch all tags and map existing article tag names to tag IDs
@@ -97,102 +58,31 @@
 
 	// update the article and sync article_tag on POST
 
-	if (empty($errors) && $_SERVER['REQUEST_METHOD'] === 'POST')
+	if ( $_SERVER['REQUEST_METHOD'] === 'POST')
 	{
 		// verify csrf token
-		if ( ! isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) ||  
-			 ! hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token'] ))
-			{
-				http_response_code(403);
-				exit("Invalid CSRF token");
-			}
+		verify_csrf_token();
+		
+		['data' => $data, 'errors' => $errors] = 
+			validate_article_input($_POST, $valid_tags_id);
 
-		// read post 
-		   $title      = trim($_POST['title'] ?? '');
-		   $full_text  = trim($_POST['full_text'] ?? '');
-		   $image      = trim($_POST['image'] ?? '');
-		   $badge      = trim($_POST['badge'] ?? '');
-		   $author     = trim($_POST['author'] ?? '');
-
-		if ( $title === '' )
-		{
-			$errors[] = 'Article title is required';
-		}
-
-		if ( $full_text === '' )
-		{
-			$errors[] = 'Content is required';
-		}
-
-		$raw_tags = is_array($_POST['tags'] ?? null) ? $_POST['tags'] : [];
-
-		$selected_tags = array_values(array_intersect(
-			array_map('intval', $raw_tags), 
-			$valid_tags_id));
+		$title         = $data['title'];
+        $badge         = $data['badge'];
+        $author        = $data['author'];
+        $image         = $data['image'];
+        $full_text     = $data['full_text'];
+        $selected_tags = $data['tags'];
 
 		if ( empty($errors) )
 		{
-			$word_count = str_word_count($full_text);
-
 			try {
-				$pdo->beginTransaction();
+				Article::update($pdo, $article_id, $data, $selected_tags);
 
-				// update the main article row
-				$update_article = $pdo->prepare('
-						UPDATE articles 
-						SET title      = :title,
-							full_text  = :full_text,
-							image      = :image, 
-							badge      = :badge, 
-							word_count = :word_count,
-							author     = :author 
-						WHERE id = :id
-					');
-				$update_article->execute([
-						':title'      => $title, 
-						':full_text'  => $full_text,
-						'image'       => $image !== '' ? $image : null, 
-						':badge'      => $badge !== '' ? $badge : null, 
-						':word_count' => $word_count,
-						':author'     => $author !== '' ? $author : null,
-						':id'         => $article_id,
-				]);
-				// Clear old tag links in pivot table
-				$deleted_tags = $pdo->prepare('
-								DELETE FROM article_tag
-								WHERE article_id = :article_id
-								');
-				$deleted_tags->execute([
-								':article_id' => $article_id
-					]);
-
-				// Reinsert currently checked tags
-				if ( ! empty($selected_tags) )
-				{
-					$insert_tag = $pdo->prepare('
-						INSERT INTO article_tag (article_id, tag_id)
-						VALUES (:article_id, :tag_id)
-						');
-
-					foreach( $selected_tags as $tag_id )
-					{
-						$insert_tag->execute([
-							':article_id' => $article_id,
-							':tag_id'     => $tag_id
-						]);
-					}
-				}
-
-				$pdo->commit();
-				flash()->success('Succesfully edited article');
+				flash()->success('Successfully edited article');
 				header('Location: article.php?id=' . $article_id);
 				exit;
 			}
 			catch( Throwable $e ) {
-				if ( $pdo->inTransaction() )
-				{
-					$pdo->rollBack();
-				}
 				error_log('Post has not been edited: ' . $e->getMessage());
 				$errors[] = 'Could not update article. Please try again';
 			}
@@ -231,7 +121,7 @@
 
 				<div class="form-group">
 					<label for="title" class="form-label">Article title</label>
-					<input type="text" id="title" name="title" class="input-field"       value="<?= htmlspecialchars($title) ?>"placeholder="Enter title..." required>		
+					<input type="text" id="title" name="title" class="input-field"       value="<?= htmlspecialchars($title) ?>" placeholder="Enter title..." required>		
 				</div>
 
 				<div class="form-row">

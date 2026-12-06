@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] !== "POST") {
 }
 
 // include database connection
-require __DIR__ . "/db.php";
+require_once __DIR__ . "/db.php";
 
 // verify the CSRF token
 if (

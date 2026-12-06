@@ -160,6 +160,117 @@ class Article
 
         return self::fromDatabaseRow($row); 
     }
+
+    public static function update(PDO $pdo, int $id, array $data, array $tagIds): void
+    {
+        try 
+        {
+            $pdo->beginTransaction();
+
+                // update the main article row
+                $stmt = $pdo->prepare('
+                    UPDATE articles 
+                    SET title      = :title,
+                        full_text  = :full_text,
+                        image      = :image, 
+                        badge      = :badge, 
+                        word_count = :word_count,
+                        author     = :author 
+                    WHERE id = :id
+                ');
+
+                $stmt->execute([
+                    ':title'      => $data['title'], 
+                    ':full_text'  => $data['full_text'],
+                    ':image'      => $data['image'] !== '' ? $data['image'] : '', 
+                    ':badge'      => $data['badge'] !== '' ? $data['badge'] : '', 
+                    ':word_count' => str_word_count($data['full_text']),
+                    ':author'     => $data['author'] !== '' ? $data['author'] : '',
+                    ':id'         => $id,
+                ]);
+
+                // synchronize tags
+
+                self::syncTags($pdo, $id, $tagIds);
+
+                $pdo->commit();
+        }
+            catch( Throwable $e ) 
+            {
+                if ( $pdo->inTransaction() )
+                {
+                    $pdo->rollBack();
+                }
+                throw $e;
+            }
+    }
+
+    private static function syncTags(PDO $pdo, int $articleId, array $tagIds): void 
+    {
+        // Clear old tag links in pivot table
+            $delete = $pdo->prepare('
+                            DELETE FROM article_tag
+                            WHERE article_id = :article_id
+                            ');
+            $delete->execute([ ':article_id' => $articleId ]);
+
+            // Reinsert currently checked tags
+            if ( empty($tagIds) ) return;
+ 
+            $insert = $pdo->prepare('
+                INSERT INTO article_tag (article_id, tag_id)
+                VALUES (:article_id, :tag_id)
+                ');
+
+            foreach( $tagIds as $tagId )
+            {
+                $insert->execute([
+                    ':article_id' => $articleId,
+                    ':tag_id'     => $tagId,
+                ]);
+            }
+    }
+
+    public static function create(PDO $pdo, array $data, array $tagIds ): int
+    {
+        try {
+            $pdo->beginTransaction();
+
+            // INSERT INTO articles + lastInsertId()
+            $stmt = $pdo->prepare('
+                INSERT INTO articles (full_text, title, image, badge, author, word_count, published_at)
+                VALUES(:full_text, :title, :image, :badge, :author, :word_count, 
+                    :published_at ) 
+                ');
+
+                $stmt->execute([       
+                     ':full_text'    => $data['full_text'],
+                     ':title'        => $data['title'], 
+                     ':image'        => $data['image'] !== '' ? $data['image']: DEFAULT_POST_IMAGE,
+                     ':badge'        => $data['badge'],
+                     ':author'       => $data['author'] !== '' ? $data['author'] : DEFAULT_AUTHOR,
+                     ':word_count'   => str_word_count($data['full_text']),
+                     ':published_at' => date('Y-m-d')
+                ]);
+
+                $newArticleId = (int) $pdo->lastInsertId();
+
+                self::syncTags($pdo, $newArticleId, $tagIds);
+
+                $pdo->commit();
+
+                return $newArticleId;
+            }
+
+            catch (Throwable $e){
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $e;
+            }
+    }
+
+
 }
 
 ?>

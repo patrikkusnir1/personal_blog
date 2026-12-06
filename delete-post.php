@@ -1,14 +1,6 @@
 <?php 
 	declare(strict_types=1);
-	session_start();
-
-	ini_set( 'display_errors', '1');
-	error_reporting(E_ALL);
-
-	require_once __DIR__ . '/vendor/autoload.php';
-	require_once __DIR__ . '/includes/functions.php';
-	require_once __DIR__ . '/includes/db.php';
-	// require_once __DIR__ . 'classes/Article.php';
+	require_once __DIR__ . '/includes/init.php';
 
 	use function Tamtamchik\SimpleFlash\flash;
 
@@ -20,19 +12,10 @@
 	}
 
 	// 2. Verify CSRF token
-	if ( !isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) || 
-		 !hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token'] ) )
-	{
-		http_response_code(403);
-		exit('Invalid CSRF token');
-	}
+	verify_csrf_token();
 
 	// 3. Validate article_id from POST
-	$options = [ 
-		'options' => ['min_range' => 1 ],
-	];
-
-	$article_id = filter_input( INPUT_POST, "article_id", FILTER_VALIDATE_INT, $options );
+	$article_id = validate_id(INPUT_POST, 'article_id');
 
 	if ( ! $article_id )
 	{

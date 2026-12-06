@@ -143,4 +143,154 @@ function can_edit(): bool
     return !empty($_SESSION['is_admin']);
 }
 
+function render_not_found( 
+    string $message = 'Article not found', 
+    string $redirect = 'index.php',
+    int $delay = NOT_FOUND_REDIRECT_SEC 
+
+): never
+{
+    http_response_code(404);
+    // wait 3 seconds, then navigate to index.php
+    header( "Refresh: {$delay}; url={$redirect}" );
 ?>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title><?= htmlspecialchars($message) ?></title>
+        <link rel="stylesheet" href="assets/css/style.css">
+    </head>
+    <body class="not-found-page" >
+        <div class="card not-found-card">
+            <h1 class="headline headline-2 not-found-title">
+                <?= htmlspecialchars($message) ?>
+            </h1>
+            <p class="not-found-text">
+                Redirecting you in <?= $delay ?> seconds...
+            </p>
+            <p><a href="<?= htmlspecialchars( $redirect )?>">Go there now</a></p>
+        </div>
+    </body>
+</html>
+<?php
+    exit; 
+}
+
+function validate_id(int $input_type, string $key): ?int
+{
+    $options = ["options" => 
+                    [ "min_range" => 1 ] 
+               ];
+
+    $id = filter_input($input_type, $key, FILTER_VALIDATE_INT, $options);
+    return is_int($id) ? $id : null;
+}
+
+function validate_article_input(array $input, array $valid_tag_ids): array
+{
+    $data = [
+       'title'     => trim((string) ($input['title'] ?? '')),
+       'badge'     => trim((string) ($input['badge'] ?? '')),
+       'author'    => trim((string) ($input['author'] ?? '')),
+       'image'     => trim((string) ($input['image'] ?? '')),
+       'full_text' => trim((string) ($input['full_text'] ?? '')),
+    ];
+
+    $raw_tags = is_array($input['tags'] ?? null) ? $input['tags'] : [];
+
+    $data['tags'] = array_values(array_intersect(
+            array_map('intval', $raw_tags), 
+            $valid_tag_ids
+    ));
+
+    $errors = [];
+
+    if ( $data['title'] === '' )
+    {
+        $errors[] = 'Article title is required';
+    }
+
+    if ( $data['full_text'] === '' )
+    {
+        $errors[] = 'Content is required';
+    } else if ( strlen($data['full_text']) > MAX_CONTENT_BYTES )
+    {
+        $errors[] = 'Content is too long.';
+    }
+
+    $fields = [
+        'Title'      => $data['title'],
+        'Badge'      => $data['badge'],
+        'Author'     => $data['author'],
+        'Image path' => $data['image'],
+    ];
+
+
+    foreach ($fields as $label => $value )
+        {
+            if ( mb_strlen($value) > MAX_FIELD_LENGTH )
+            {
+                $errors[] = "$label must be " . MAX_FIELD_LENGTH. " characters or fewer";
+            }
+        }
+
+    return [
+        'data'   => $data,
+        'errors' => $errors 
+    ];
+}
+
+function validate_comment_input(array $input): array 
+{
+    // ---- validate text fields ----
+    $data = [
+        'author_name'  => trim( (string) ($_POST['author_name'] ?? "")),
+        'comment_text' => trim( (string) ($_POST['comment_text'] ?? "")), 
+    ];
+
+    $errors = [];
+
+    if ( $data['author_name'] === "" || $data['comment_text'] === "" ) 
+    {
+        json_response(
+            422, ['status' => "error", 'message' => 'All fields are required']);
+    }
+
+    if (mb_strlen($data['author_name']) > MAX_AUTHOR_NAME_LENGTH) {
+        json_response
+            (422, ['status' => "error", 'message' => 'Name is too long (max '.MAX_AUTHOR_NAME_LENGTH.').']);
+    }
+
+    if (mb_strlen($data['comment_text']) > MAX_COMMENT_LENGTH) {
+    json_response(422, ['status' => "error", 'message' => 'Comment is too long (max '.MAX_COMMENT_LENGTH.').']);
+    }
+}
+
+function csrf_token_is_valid(): bool 
+{
+    return isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) 
+        && hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token']);
+}
+
+function verify_csrf_token(): void 
+{
+    if ( !csrf_token_is_valid() )  
+    {
+        http_response_code(403);
+        exit('Invalid CSRF token'); 
+    }
+}
+
+function json_response( int $status, array $payload )
+{
+    http_response_code($status);
+    header("Content-Type: application/json; charset=utf-8");
+    echo json_encode($payload);
+    exit;
+}
+
+
+
+?>
+

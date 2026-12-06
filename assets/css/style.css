@@ -346,6 +346,38 @@ body.nav-active {
 }
 
 /*-----------------------------------*\
+  #NOT FOUND PAGE
+\*-----------------------------------*/
+
+.not-found-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding-inline: 16px; 
+  text-align: center;
+}
+
+.not-found-card {
+  max-width: 480px;
+  width: 100%;
+  padding: 40px; 
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-1);
+}
+
+.not-found-title {
+  margin-block-end: 10px;
+}
+
+.not-found-text {
+  color: var(--text-wild-blue-yonder);
+  font-size: var(--fontSize-6);
+}
+
+ 
+
+/*-----------------------------------*\
   #HEADER
 \*-----------------------------------*/
 

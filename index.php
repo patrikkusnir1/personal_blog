@@ -1,13 +1,7 @@
 <?php 
 declare(strict_types=1);
 
-require_once __DIR__ . "/includes/config.php";
-
-require 'classes/Article.php';
-require 'classes/ArticleCollection.php';
-require 'includes/db.php';
-require 'includes/functions.php';
-
+require_once __DIR__ . '/includes/init.php';
 
 // create articles
 $collection = ArticleCollection::fromDatabase($pdo);
@@ -23,7 +17,7 @@ $articles_total_count = count($collection->getArticles());
 $visit_count = 5;
 
 
-require 'includes/header.php';
+include_once __DIR__ . '/includes/header.php';
 
 ?> 
 
@@ -31,12 +25,12 @@ require 'includes/header.php';
 
     <main>
             <?php 
-                require 'includes/hero.php'; 
-                require 'includes/topics-slider.php';
-                require 'includes/feature-posts.php';
-                require 'includes/popular-tags.php';
-                require 'includes/recent-posts.php';
+                include_once __DIR__ . '/includes/hero.php'; 
+                include_once __DIR__ . '/includes/topics-slider.php';
+                include_once __DIR__ . '/includes/feature-posts.php';
+                include_once __DIR__ . '/includes/popular-tags.php';
+                include_once __DIR__ . '/includes/recent-posts.php';
             ?>
     </main>
 
-    <?php require 'includes/footer.php'; ?>
+    <?php include_once __DIR__ . '/includes/footer.php'; ?>

@@ -49,10 +49,14 @@
                                 <img src="./assets/images/author-1.png" width="48" height="48"
                                     loading="lazy" alt="<?= htmlspecialchars($article->author ?? 'Author') ?>" class="profile-banner">
                                 <div>
-                                    <p class="card-title"><?= 
-                                    htmlspecialchars($article->author ?? 'Unknown') ?> 
+                                    <p class="card-title">
+                                        <?= 
+                                        htmlspecialchars($article->author ?? 'Unknown') ?> 
                                     </p>
-                                    <p class="card-subtitle"><?= htmlspecialchars($date->format("d F Y"))?>
+                                    <p class="card-subtitle">
+                                        <?= 
+                                        htmlspecialchars($date->format(DATE_FORMAT_POST))
+                                        ?>
                                     </p>
                                 </div>
                             </div>

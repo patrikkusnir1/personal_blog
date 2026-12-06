@@ -1,7 +1,7 @@
     <!-- 
       -  #FOOTER
      -->
-
+<?php require_once __DIR__ . '/../classes/ArticleCollection.php' ?>
     <footer>
         <div class="card footer">
             <div class="section footer-top">

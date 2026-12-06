@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== "POST") {
 	exit;
 }
 
-require __DIR__ . "/db.php";
+require_once __DIR__ . "/db.php";
 
 // validate ids
 $comment_id = filter_var($_POST['comment_id'] ?? null, FILTER_VALIDATE_INT, [

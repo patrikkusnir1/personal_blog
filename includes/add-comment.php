@@ -1,36 +1,31 @@
 <?php
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
 
-if (session_status() === PHP_SESSION_NONE) {
-	session_start();
-}
 
+require_once 'init.php';
+ini_set('display_errors', '0');
 
 header("Content-Type: application/json; charset=utf-8");
 
+if ( ! csrf_token_is_valid() )
+{
+	json_response(405, ['status' => "error", 'message' => 'Invalid CSRF token']);
+} 
+
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-	http_response_code(405);
-	echo json_encode([
-		"status" => "error", 
-		"message" => "Method not allowed"]);
-	exit;
+	json_response(405, ['status' => "error", 'message' => 'Method not allowed']);
 }
 
 require __DIR__ . "/db.php";
 
 
 // ---- validate id -----
-$article_id   = filter_var($_POST["article_id"] ?? null, FILTER_VALIDATE_INT, [
-	'options' => ['min_range' => 1]
-]);
+$article_id = validate_id(INPUT_POST, 'article_id');
 
 if ($article_id === false || $article_id === null) {
-	http_response_code(422);
-	echo json_encode(["status" => "error", "message" => "Invalid article."]);
-	exit;
+	json_response(422, ['status' => "error", 'message' => 'Invalid article']);
 }
 
 
@@ -39,21 +34,15 @@ $author_name  = trim((string)($_POST['author_name'] ?? ""));
 $comment_text = trim((string)($_POST['comment_text'] ?? ""));
 
 if ( $author_name === "" || $comment_text === "" ) {
-	http_response_code(422);
-	echo json_encode(['status' => 'error', 'message' => 'All fields are required']);
-	exit;
+	json_response(422, ['status' => "error", 'message' => 'All fields are required']);
 }
 
 if (mb_strlen($author_name) > MAX_AUTHOR_NAME_LENGTH) {
-	http_response_code(422);
-	echo json_encode(['status' => 'error', 'message' => 'Name is too long (max '.MAX_AUTHOR_NAME_LENGTH.').']);
-	exit;
+	json_response(422, ['status' => "error", 'message' => 'Name is too long (max '.MAX_AUTHOR_NAME_LENGTH.').']);
 }
 
 if (mb_strlen($comment_text) > MAX_COMMENT_LENGTH) {
-	http_response_code(422);
-	echo json_encode(['status' => 'error', 'message' => 'Comment is too long (max '.MAX_COMMENT_LENGTH.').']);
-	exit;
+	json_response(422, ['status' => "error", 'message' => 'Comment is too long (max '.MAX_COMMENT_LENGTH.').']);
 }
 
 try {
@@ -61,9 +50,7 @@ try {
 	$check->execute([':id' => $article_id]);
 
 	if (!$check->fetchColumn()) {
-		http_response_code(404);
-		echo json_encode(["status" => "error", "message" => "Article not found"]);
-		exit;
+		json_response(404, ['status' => "error", 'message' => 'Article not found']);
 	}
 
 	$stmt = $pdo->prepare("
@@ -93,12 +80,11 @@ try {
 			'id'  		   => $new_id,
 			'author_name'  => htmlspecialchars($author_name, ENT_QUOTES, 'UTF-8'),
 			'comment_text' => nl2br(htmlspecialchars($comment_text, ENT_QUOTES, 'UTF-8')),
-			'created_at'   => date("d F Y, H:i") 
+			'created_at'   => date(DATE_FORMAT_DATETIME) 
 		],
 	]);
 	exit;
 } catch (Throwable $e) {
 	error_log('add-comment failed: ' . $e->getMessage());
-	http_response_code(500);
-	echo json_encode(['status' => 'error', 'message' => 'Could not save comment.']);
+	json_response(500, ['status' => "error", 'message' => 'Could not save comment']);
 } 
