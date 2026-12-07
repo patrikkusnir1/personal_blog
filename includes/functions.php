@@ -147,7 +147,6 @@ function render_not_found(
     string $message = 'Article not found', 
     string $redirect = 'index.php',
     int $delay = NOT_FOUND_REDIRECT_SEC 
-
 ): never
 {
     http_response_code(404);
@@ -241,30 +240,49 @@ function validate_article_input(array $input, array $valid_tag_ids): array
     ];
 }
 
-function validate_comment_input(array $input): array 
+function validate_comment_input(
+    array $input,
+    bool $require_author_name = true
+): array 
 {
-    // ---- validate text fields ----
+    // Normalize input
     $data = [
-        'author_name'  => trim( (string) ($_POST['author_name'] ?? "")),
-        'comment_text' => trim( (string) ($_POST['comment_text'] ?? "")), 
+        'author_name'  => is_string($input['author_name'] ?? '') 
+                          ? trim( $input['author_name'] )
+                          : '',
+
+        'comment_text' => is_string( $input['comment_text'] ?? '' )
+                          ? trim( $input['comment_text'] )
+                          : ''
     ];
 
     $errors = [];
 
-    if ( $data['author_name'] === "" || $data['comment_text'] === "" ) 
+    // Validate author name, only when adding comment
+    if ($require_author_name)
     {
-        json_response(
-            422, ['status' => "error", 'message' => 'All fields are required']);
+        if ($data['author_name'] === '')
+        {
+            $errors[] = 'Author name is required';
+        } else if ( mb_strlen( $data['author_name'] )  > MAX_AUTHOR_NAME_LENGTH)
+        {
+            $errors[] = 'Author name is too long (max ' . MAX_AUTHOR_NAME_LENGTH . ' characters.';
+        }
     }
 
-    if (mb_strlen($data['author_name']) > MAX_AUTHOR_NAME_LENGTH) {
-        json_response
-            (422, ['status' => "error", 'message' => 'Name is too long (max '.MAX_AUTHOR_NAME_LENGTH.').']);
+    // validate comment text
+    if ($data['comment_text'] === '')
+    {
+        $errors[] = 'Comment text is required';
+    } else if ( mb_strlen($data['comment_text'] > MAX_COMMENT_LENGTH  ) )
+    {
+        $errors[] = 'Your comment is too long (max ' . MAX_COMMENT_LENGTH . ' characters.';
     }
 
-    if (mb_strlen($data['comment_text']) > MAX_COMMENT_LENGTH) {
-    json_response(422, ['status' => "error", 'message' => 'Comment is too long (max '.MAX_COMMENT_LENGTH.').']);
-    }
+    return [
+        'data'   => $data,
+        'errors' => $errors 
+    ];
 }
 
 function csrf_token_is_valid(): bool 
@@ -282,7 +300,7 @@ function verify_csrf_token(): void
     }
 }
 
-function json_response( int $status, array $payload )
+function json_response( int $status, array $payload ): never
 {
     http_response_code($status);
     header("Content-Type: application/json; charset=utf-8");
