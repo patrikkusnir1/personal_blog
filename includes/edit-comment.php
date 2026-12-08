@@ -1,30 +1,19 @@
 <?php 
-session_start();
+declare(strict_types=1);
+require_once __DIR__ . 'init.php';
 
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
-
-header("Content-Type: application/json; charset=utf-8");
-
-if ($_SERVER['REQUEST_METHOD'] !== "POST") {
-	http_response_code(405);
-	echo json_encode([
-		"status" => "error", 
-		"message" => "Method not allowed",
-	]);
-	exit;
+if ($_SERVER['REQUEST_METHOD'] !== "POST") 
+{
+	json_response(405, ['status' => "error", 'message' => 'Method not allowed']);
 }
 
-require_once __DIR__ . "/db.php";
+if ( ! csrf_token_is_valid() )
+{
+	json_response(403, ['status' => "error", 'message' => 'Invalid CSRF token']);
+}
 
 // validate ids
-$comment_id = filter_var($_POST['comment_id'] ?? null, FILTER_VALIDATE_INT, [
-	"options" => ["min_range" => 1]
-]);
-
-$article_id = filter_var($_POST['article_id'] ?? null, FILTER_VALIDATE_INT, [
-	"options" => ["min_range" => 1]
-]);
+$article_id = validate_id(INPUT_POST, 'comment_id');
 
 $comment_text = trim((string)($_POST['comment_text'] ?? ""));
 

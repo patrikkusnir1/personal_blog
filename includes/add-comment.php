@@ -4,7 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/init.php';
 ini_set('display_errors', '0');
 
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+if ($_SERVER["REQUEST_METHOD"] !== "POST") 
+{
 	json_response(405, ['status' => "error", 'message' => 'Method not allowed']);
 }
 
@@ -26,7 +27,7 @@ if ( ! empty($validation['errors']))
 {
 	json_response(422, [
 		'status'  => 'error',
-		'message' => implode('\n', $validation['errors'])
+		'message' => implode("\n", $validation['errors'])
 	]);
 }
 
