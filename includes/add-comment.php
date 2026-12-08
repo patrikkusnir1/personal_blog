@@ -22,11 +22,11 @@ if ( $article_id === null ) {
 
 $validation = validate_comment_input($_POST);
 
-if ( ! empty($validaton['errors']) )
+if ( ! empty($validation['errors'])) 
 {
 	json_response(422, [
 		'status'  => 'error',
-		'message' => $validation['errors']
+		'message' => implode('\n', $validation['errors'])
 	]);
 }
 
@@ -43,11 +43,11 @@ try {
 		json_response(404, ['status' => "error", 'message' => 'Article not found']);
 	}
 
-	$created_at = date(DATE_FORMAT_DATETIME);
+	$created_at = date(DATE_FORMAT_SQL);
 
 	$stmt = $pdo->prepare("
 		INSERT INTO comments (article_id, author_name, comment_text, created_at) 
-		VALUES (:article_id, :author_name, :comment_text, :created_at
+		VALUES (:article_id, :author_name, :comment_text, :created_at)
 	");
 
 	$stmt->execute([
@@ -57,7 +57,13 @@ try {
 		':created_at'   => $created_at
 	]);
 
-	$new_id = (int)$pdo->lastInsertId();
+	$new_id      = (int)$pdo->lastInsertId();
+	$new_comment = [
+		'comment_id'   => $new_id,
+		'author_name'  => $author_name,
+		'comment_text' => $comment_text,
+		'created_at'   => $created_at
+	];
 
 	// store comment ID so visitor can edit it later.
 	if ( !isset($_SESSION['editable_comments'] ) || 
@@ -71,12 +77,8 @@ try {
 
 	json_response(201,  [
 		'status' => 'success',
-		'comment' => [
-			'id'  		   => $new_id,
-			'author_name'  => htmlspecialchars($author_name, ENT_QUOTES, 'UTF-8'),
-			'comment_text' => nl2br(htmlspecialchars($comment_text, ENT_QUOTES, 'UTF-8')),
-			'created_at'   => $created_at
-		]]);
+		'html' => render_comment($new_comment, $article_id, true),
+		]);
 } catch (Throwable $e) {
 	error_log('add-comment failed: ' . $e->getMessage());
 	json_response(500, ['status' => "error", 'message' => 'Could not save comment']);

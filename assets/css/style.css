@@ -997,6 +997,7 @@ body.nav-active {
   font-size: var(--fontSize-5);
   line-height: var(--lineHeight-2);
   margin-block-end: 16px;
+  white-space: pre-line;
 }
 
 .comment-card .card-title {

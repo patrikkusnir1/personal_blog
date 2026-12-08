@@ -120,64 +120,17 @@
 					  			$editable_comments = [];
 					  		}
 
-						foreach($comments as $comment): ?>
-						<li>
-							<div class="card comment-card" 
-							data-comment-id="<?= (int)$comment["comment_id"] ?>">
-								<p class="card-text">
-									<?= nl2br(htmlspecialchars($comment['comment_text'])) ?>
-								</p>
-
-								<?php 
-									$editable_comments = array_map('intval', $editable_comments);
-									if (in_array((int)$comment["comment_id"], $editable_comments, true)):
-								?>
-									<div class="comment-actions">
-										<button type="button" class="edit-comment">
-											Edit
-										</button>
-
-										<form action="includes/delete-comment.php" method="POST"
-											  class="delete-comment-form"
-											  >
-											
-											<input type="hidden" name="comment_id"
-												   value="<?= (int) $comment['comment_id'] ?>">
-
-											<input type="hidden" name="article_id"
-												   value="<?= (int) $article->id ?>">
-
-											<input type="hidden" name="csrf_token"
-												   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
-
-											<button type="submit" class="delete-comment"
-													aria-label="Delete comment"
-													title="Delete comment">
-												<ion-icon name="close-outline" aria-hidden="true"></ion-icon>
-											</button>
-
-										</form>
-
-									</div>
-								<?php endif; ?>
-
-								<div class="profile-card">
-									<div>
-										<p class="card-title">
-											<?= htmlspecialchars($comment['author_name']) ?>
-										</p>
-
-										<time class="card-date" 
-											  datetime="<?= $comment['created_at'] ?>">
-											 <?= date(DATE_FORMAT_DATETIME, 
-											 	 strtotime($comment['created_at']) )
-											 ?>
-										</time>
-									</div>
-								</div>
-							</div>
-						</li>
-					<?php endforeach; ?>
+						foreach($comments as $comment)
+						{
+							render_comment(
+								$comment, 
+								(int) $article->id, 
+								in_array( 
+									(int) $comment['comment_id'], 
+									$editable_comments, 
+									true 
+							));
+						} ?>
 				<?php endif; ?>
 			</ul>
 

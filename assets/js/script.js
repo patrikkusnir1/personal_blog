@@ -308,47 +308,43 @@ $(document).on
                 if (data.status === "success") {
                     // 1. Remove the "No comments yet" if present 
                     $('.no-comments').remove();
-
-                    // 2. Grab the article ID and CSRF token stored on the form 
-                    let articleId = commentForm.data("article-id");
-                    let csrfToken = commentForm.data("csrf");
-
-
-                    // 3. Build the HTML (matching PHP LOOP structure)
-                    let newComment = $(`
-                        <li>
-                            <div class="card comment-card" data-comment-id="${data.comment.id}">
-                                <p class="card-text">${data.comment.comment_text}</p>
-
-                                <div class="comment-actions">
-                                    <button type="button" class="edit-comment">Edit</button>
-
-                                    <form action="includes/delete-comment.php" method="POST" class="delete-comment-form">
-                                        <input type="hidden" name="comment_id" value="${data.comment.id}">
-                                        <input type="hidden" name="article_id" value="${articleId}">
-                                        <input type="hidden" name="csrf_token" value="${csrfToken}">
-
-                                        <button type="submit" class="delete-comment" aria-label="Delete comment" title="Delete comment">
-                                            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
-                                        </button>
-                                    </form>
-                                </div>
-                                
-                                <div class="profile-card">
-                                    <div>
-                                        <p class="card-title">${data.comment.author_name}</p>
-                                        <time class="card-date">${data.comment.created_at}</time>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                    `).hide();
-
-                    // 4. Prepend to list and reset form
-                    newComment.prependTo(commentList).slideDown(300);
-                    commentForm[0].reset()
+                    // Prepend to list and reset form
+                    $(data.html).hide().prependTo(commentList).slideDown(300);
+                    commentForm[0].reset();
                 }
             });
+
+                    // let newComment = $(`
+                    //     <li>
+                    //         <div class="card comment-card" data-comment-id="${data.comment.id}">
+                    //             <p class="card-text">${data.comment.comment_text}</p>
+
+                    //             <div class="comment-actions">
+                    //                 <button type="button" class="edit-comment">Edit</button>
+
+                    //                 <form action="includes/delete-comment.php" method="POST" class="delete-comment-form">
+                    //                     <input type="hidden" name="comment_id" value="${data.comment.id}">
+                    //                     <input type="hidden" name="article_id" value="${articleId}">
+                    //                     <input type="hidden" name="csrf_token" value="${csrfToken}">
+
+                    //                     <button type="submit" class="delete-comment" aria-label="Delete comment" title="Delete comment">
+                    //                         <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+                    //                     </button>
+                    //                 </form>
+                    //             </div>
+                                
+                    //             <div class="profile-card">
+                    //                 <div>
+                    //                     <p class="card-title">${data.comment.author_name}</p>
+                    //                     <time class="card-date">${data.comment.created_at}</time>
+                    //                 </div>
+                    //             </div>
+                    //         </div>
+                    //     </li>
+                    // `).hide();
+
+                    
+            
 
             req.fail(function (xhr) {
                 let message = xhr.responseJSON && xhr.responseJSON.message
