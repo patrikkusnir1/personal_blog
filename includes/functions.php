@@ -143,6 +143,18 @@ function can_edit(): bool
     return !empty($_SESSION['is_admin']);
 }
 
+function can_edit_comment( int $comment_id ): bool 
+{
+    $editable = $_SESSION['editable_comments'] ?? [];
+
+    if ( ! is_array($editable))
+    {
+        return false;
+    }
+
+    return in_array( $comment_id, array_map('intval', $editable), true );
+}
+
 function render_not_found( 
     string $message = 'Article not found', 
     string $redirect = 'index.php',

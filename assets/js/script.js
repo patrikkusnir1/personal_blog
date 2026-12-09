@@ -445,7 +445,8 @@ $(".comment-list").on("click", ".edit-comment", function() {
 
         let updatedText = textarea.val().trim(),
             commentId   = commentCard.data("comment-id"),
-            articleId   = $("main").data("article-id");
+            articleId   = $("main").data("article-id"),
+            csrfToken   = $("#comment-form").data("csrf");
 
         if (!updatedText) {
             textarea.focus();
@@ -462,7 +463,8 @@ $(".comment-list").on("click", ".edit-comment", function() {
             data: {
                 comment_id: commentId,
                 article_id: articleId,
-                comment_text: updatedText
+                comment_text: updatedText,
+                csrf_token: csrfToken         
             }
         })
         .done(function(data) {

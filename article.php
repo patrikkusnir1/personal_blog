@@ -116,7 +116,9 @@
 						<p class="card-text">No comments yet. Be the first to share your thoughts!</p>
 					</li>
 				<?php else: ?>
-					  <?php $editable_comments = $_SESSION['editable_comments'] ?? []; 	if (!is_array($editable_comments)) {
+					  <?php $editable_comments = $_SESSION['editable_comments'] ?? []; 	
+					  	if (!is_array($editable_comments)) 
+					  		{
 					  			$editable_comments = [];
 					  		}
 
