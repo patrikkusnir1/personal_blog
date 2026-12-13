@@ -8,7 +8,7 @@
 	// 1. Check admin rights first
 	if ( ! can_edit() ) 
 	{
-		header('Location: index.php');
+		header('Location: ' . url('index.php'));
 		exit;
 	}
 
@@ -58,12 +58,17 @@
 
 				// Redirect to the newly published article (Post -> Redirect -> Get)
 				flash()->success('Article published successfully');
-				header('Location: article.php?id=' . $new_article_id);
+				header( 'Location: ' . url('article.php?id=' . (int) $new_article_id) );
 				exit;
 			}
 
-			catch (Throwable $e){
-				error_log('Create post error: ' . $e->getMessage());
+			catch ( Throwable $e ){
+				error_log(sprintf(
+					'Create post error: %s in %s:%d',
+					$e->getMessage(),
+					$e->getFile(),
+					$e->getLine()
+				));
 				$errors[] = 'Could not save article. Please try again.';
 			}
 		}	
@@ -83,41 +88,43 @@ include_once __DIR__ . '/includes/header.php';
 				<div class="form-errors card" role="alert">
 					<ul class="form-errors-list">
 						<?php foreach ($errors as $error): ?>
-							<li><?= htmlspecialchars($error) ?></li>
+							<li><?= e($error) ?></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
 			<?php endif; ?>
 
-			<form action="create-post.php" method="POST" class="post-form card">
+			<form action="<?= e(url('create-post.php')) ?> " 
+				  method="POST" 
+				  class="post-form card">
 					<input type="hidden" name="csrf_token" 
-		       			   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+		       			   value="<?= e($_SESSION['csrf_token']) ?>"
 					>
 
 					<div class="form-group">
 						<label for="title" class="form-label">Article title</label>
 						<input type="text" id="title" name="title" class="input-field"       placeholder="Enter title..." required 
-						       value="<?= htmlspecialchars($title) ?>">		
+						       value="<?= e($title) ?>">		
 					</div>
 
 					<div class="form-row">
 						<div class="form-group">
 							<label for="badge" class="form-label">Badge</label>
 							<input type="text" id="badge" name="badge" class="input-field" placeholder="e.g Working Tips"
-							value="<?= htmlspecialchars($badge) ?>">
+							value="<?= e($badge) ?>">
 						</div>
 
 						<div class="form-group">
 							<label for="author" class="form-label">Author</label>
 							<input type="text" id="author" name="author" class="input-field"
-							value="<?= htmlspecialchars($author) ?>" 
+							value="<?= e($author) ?>" 
 							>
 						</div>
 					</div>
 
 					<div class="form-group">
 						<label for="image" class="form-label">Cover Image path</label>
-						<input type="text" id="image" name="image" class="input-field" value="<?= htmlspecialchars($image) ?>">
+						<input type="text" id="image" name="image" class="input-field" value="<?= e($image) ?>">
 					</div>
 
 					<div class="form-group">
@@ -136,7 +143,7 @@ include_once __DIR__ . '/includes/header.php';
 									       	?>
 									       >
 									       
-									<span> <?= htmlspecialchars($tag['name']) ?> </span>
+									<span> <?= e($tag['name']) ?> </span>
 								</label>
 							<?php endforeach; ?>	
 						</div>
@@ -145,19 +152,20 @@ include_once __DIR__ . '/includes/header.php';
 					<!-- full article body -->
 					<div class="form-group">
 						<label for="full_text" class="form-label">Content</label>
-				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?=htmlspecialchars($full_text)?></textarea>
+				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?= e($full_text)?></textarea>
 					</div>
 
 					<div class="form-footer">
 						<time class="card-date" 
-							  datetime="<?= htmlspecialchars(date('Y-m-d\TH:i')) ?>">
+							  datetime="<?= e(date('Y-m-d\TH:i')) ?>">
 							Publishing on 
-							<?= htmlspecialchars(date(DATE_FORMAT_DATETIME)) ?>
+							<?= e(date(DATE_FORMAT_DATETIME)) ?>
 						</time>
 
 						<button type="submit" class="btn btn-primary">
 							<span class="span">Publish Article</span>
-							<ion-icon name="paper-plane-outline" aria-hidden="true"></ion-icon>
+							<ion-icon name="paper-plane-outline" aria-hidden="true">
+							</ion-icon>
 						</button>
 					</div>
 			</form>
@@ -168,7 +176,8 @@ include_once __DIR__ . '/includes/header.php';
 <?php 
 // fetch categories for footer
 	$tags_array = array_column($tags, 'name');
-	include_once __DIR__ . '/includes/footer.php' ?>
+	include_once __DIR__ . '/includes/footer.php'; 
+?>
 
 
 

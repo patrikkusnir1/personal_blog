@@ -8,7 +8,7 @@
 	// 1. Check admin rights
 	if ( ! can_edit() )
 	{
-		header('Location: index.php');
+		header('Location: ' . url('index.php'));
 		exit;
 	}
 	// 2. generate CSRF token - in init.php
@@ -18,7 +18,7 @@
 
 	if ( ! $article_id )
 	{
-		header('Location: index.php');
+		header('Location: ' . url('index.php'));
 		exit;
 	}
 
@@ -79,12 +79,17 @@
 				Article::update($pdo, $article_id, $data, $selected_tags);
 
 				flash()->success('Successfully edited article');
-				header('Location: article.php?id=' . $article_id);
+				header('Location: ' . url('article.php?id='.$article_id));
 				exit;
 			}
 			catch( Throwable $e ) {
-				error_log('Post has not been edited: ' . $e->getMessage());
-				$errors[] = 'Could not update article. Please try again';
+				error_log(sprintf(
+						'Create post error: %s in %s:%d',
+						$e->getMessage(),
+						$e->getFile(),
+						$e->getLine()
+				));
+				$errors[] = 'Could not update article. Please try again.';				
 			}
 		}
 	}
@@ -106,22 +111,22 @@
 				<div class="form-errors card" role="alert">
 					<ul class="form-errors-list">
 						<?php foreach ($errors as $error): ?>
-							<li><?= htmlspecialchars($error) ?></li>
+							<li><?= e($error) ?></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
 			<?php endif; ?>
 
-			<form action="edit-post.php?id=<?= (int) $article->id ?>" 
+			<form action="<?= e(url('edit-post.php?id=' . (int) $article->id)) ?> " 
 				  method="POST" 
 				  class="post-form card">
 				<input type="hidden" name="csrf_token" 
-	       			   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+	       			   value="<?= e($_SESSION['csrf_token']) ?>"
 				>
 
 				<div class="form-group">
 					<label for="title" class="form-label">Article title</label>
-					<input type="text" id="title" name="title" class="input-field"       value="<?= htmlspecialchars($title) ?>" placeholder="Enter title..." required>		
+					<input type="text" id="title" name="title" class="input-field"       value="<?= e($title) ?>" placeholder="Enter title..." required>
 				</div>
 
 				<div class="form-row">
@@ -129,7 +134,7 @@
 						<label for="badge" class="form-label">Badge</label>
 						<input type="text" id="badge" name="badge" 
 							   class="input-field"
-							   value="<?= htmlspecialchars($badge) ?>"
+							   value="<?= e($badge) ?>"
 							   placeholder="e.g Working Tips">
 					</div>
 
@@ -137,13 +142,14 @@
 						<label for="author" class="form-label">Author</label>
 						<input type="text" id="author" name="author" 
 							   class="input-field" 
-							   value="<?= htmlspecialchars($author) ?>">
+							   value="<?= e($author) ?>">
 					</div>
 				</div>
 
 				<div class="form-group">
 					<label for="image" class="form-label">Cover Image path</label>
-					<input type="text" id="image" name="image" class="input-field" value="<?= htmlspecialchars($image) ?>">
+					<input type="text" id="image" name="image" class="input-field" 
+						   value="<?= e($image) ?>">
 				</div>
 
 				<div class="form-group">
@@ -152,10 +158,10 @@
 						<?php foreach ($tags as $tag): ?>
 							<label class="tag-checkbox" >
 								<input type="checkbox" 
-								       value="<?= (int)$tag['id'] ?>"
+								       value="<?= (int) $tag['id'] ?>"
 								       name="tags[]"
-								       <?= in_array((int)$tag['id'], $selected_tags, true) ? 'checked' : '' ?>>
-								<span> <?= htmlspecialchars($tag['name']) ?> </span>
+								       <?= in_array((int) $tag['id'], $selected_tags, true) ? 'checked' : '' ?>>
+								<span> <?= e($tag['name']) ?> </span>
 							</label>
 						<?php endforeach; ?>	
 					</div>
@@ -164,11 +170,12 @@
 				<!-- full article body -->
 				<div class="form-group">
 					<label for="full_text" class="form-label">Content</label>
-			    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?= htmlspecialchars($full_text)?></textarea>
+			    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?= e($full_text)?></textarea>
 				</div>
 
 				<div class="form-footer">
-						<a href="article.php?id=<?= (int)$article->id ?>"
+
+						<a href="<?= e(url('article.php?id=' . (int) $article->id )) ?>"
 						   class="cancel-comment">
 						   Cancel
 						</a>
@@ -187,7 +194,7 @@
 	// fetch categories for footer
 	$tags_array = array_column($tags, 'name');
 
-include_once __DIR__ . '/includes/footer.php' ?>
+include_once __DIR__ . '/includes/footer.php'; ?>
 
 
 

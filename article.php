@@ -25,18 +25,22 @@
 
 			<?php if ( can_edit() ): ?>
 				<div class="article-admin-actions">
-					<a href="edit-post.php?id=<?= (int)$article->id ?>" 
+					<a href="<?= e(url('edit-post.php?id=' . (int) $article->id )) ?>"
 					   class="btn btn-primary">
 						<ion-icon name="create-outline" aria-hidden="true"></ion-icon>
 						<span class="span">Edit article</span>
 					</a>
 
 					<form action="delete-post.php" method="POST" class="delete-article-form">
-						<input type="hidden" name="article_id"
-						value="<?= (int)$article->id ?>" 
+						<input 
+							type="hidden" 
+							name="article_id"
+						    value="<?= (int)$article->id ?>"
 						>
-						<input type="hidden" name="csrf_token"
-						value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>" 
+						<input 
+							type="hidden" 
+							name="csrf_token" 
+							value="<?= e($_SESSION['csrf_token'])?>" 
 						>
 
 						<button type="submit" class="btn btn-danger">
@@ -50,39 +54,43 @@
 
 			<?php if ($article->image): ?>
 				<figure class="card-banner img-holder article-hero" style="--width: 1602; --height: 903;">
-					<img src="<?= htmlspecialchars($article->image) ?>" width="1602" height="903" alt="<?= htmlspecialchars($article->title) ?>" class="img-cover">
+					<img src="<?= e($article->image) ?>" width="1602" height="903" alt="<?= e($article->title) ?>" class="img-cover">
 				</figure>
 			<?php endif; ?>
 
 	        <div class="card-wrapper">
 	        	<?php if ($article->badge): ?>
 			        <div class="card-tag">
-			            <span class="card-badge"><?= htmlspecialchars($article->badge) ?></span>
+			            <span class="card-badge"><?= e($article->badge) ?></span>
 			        </div>
 			    <?php endif; ?>
 
 		        <div class="wrapper">
 		            <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
 		            <span class="span">
-		            	<?= htmlspecialchars($article->getReadTime()) ?> read
+		            	<?= e($article->getReadTime()) ?> read
 		            </span>
 		        </div>
 	    	</div>
 
 			<h1 class="headline headline-2 card-title">
-	            <?= htmlspecialchars($article->title) ?>
+	            <?= e($article->title) ?>
 	        </h1>
 
 	        <!-- Author and published meta info -->
 	        <div class="card-wrapper"  style="margin-block: 20px 30px;">
 	        	<div class="profile-card">
-	        		<img src="./assets/images/author-1.png" width="40" height="40" alt="Elena" class="profile-banner">
+	        		<img src="<?= asset('images/author-1.png') ?>" 
+	        			 width="40" 
+	        			 height="40" 
+	        			 alt=" <?= e($article->author) ?? 'Author' ?> " 
+	        			 class="profile-banner">
 	        		<div>
 	        			<p class="card-title">
-	        				<?= htmlspecialchars($article->author ?? 'Unknown author') ?>
+	        				<?= e($article->author ?? 'Unknown author') ?>
 	        			</p>
 	        			<time class="card-date" 
-	        			      datetime="<?= htmlspecialchars($article->date) ?>"
+	        			      datetime="<?= e($article->date) ?>"
 	        			>
 	        				<?= date(DATE_FORMAT_POST, strtotime($article->date)) ?>
 	        			</time>
@@ -91,7 +99,7 @@
 	        </div>
 	        <!-- Full article body -->
 	        <div class="article-text">
-	        	<?= nl2br(htmlspecialchars($article->longer_text)) ?>
+	        	<?= nl2br(e($article->longer_text)) ?>
 	        </div>
 		</section>
 		<div class="comments-section" id="comments">
@@ -116,23 +124,14 @@
 						<p class="card-text">No comments yet. Be the first to share your thoughts!</p>
 					</li>
 				<?php else: ?>
-					  <?php $editable_comments = $_SESSION['editable_comments'] ?? []; 	
-					  	if (!is_array($editable_comments)) 
-					  		{
-					  			$editable_comments = [];
-					  		}
 
-						foreach($comments as $comment)
-						{
-							render_comment(
-								$comment, 
-								(int) $article->id, 
-								in_array( 
-									(int) $comment['comment_id'], 
-									$editable_comments, 
-									true 
-							));
-						} ?>
+					<?php foreach ($comments as $comment): ?>
+						<?=	render_comment(
+							$comment, 
+							(int) $article->id, 
+							can_edit_comment( (int) $comment['comment_id'])
+						) ?>
+					<?php endforeach; ?>
 				<?php endif; ?>
 			</ul>
 
@@ -141,12 +140,13 @@
 				  id="comment-form" 
 				  class="comment-form card" 	
 				  data-article-id="<?= (int)$article->id ?>"
-				  data-csrf="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+				  data-csrf="<?= e($_SESSION['csrf_token']) ?>"
 				  >
 				<input type="hidden" name="article_id" 
 					   value="<?= (int)$article->id ?>">
 
-				<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
+				<input type="hidden" name="csrf_token" 
+				       value="<?= e($_SESSION["csrf_token"]) ?>">
 				<h3 class="headline headline-3 form-title">Leave a reply</h3>
 
 				<div class="input-wrapper">

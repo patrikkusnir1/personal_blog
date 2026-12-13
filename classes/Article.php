@@ -1,4 +1,6 @@
 <?php 
+declare(strict_types=1);
+
 class Article 
 {
     public int $id;
@@ -25,8 +27,8 @@ class Article
         $this->word_count    = $word_count;
         $this->author        = $author;
         $this->date          = $date;
-        $this->read_time     = $this->readtime_count();
-        $this->excerpt       = $this->make_excerpt();
+        $this->read_time     = $this->readtimeCount();
+        $this->excerpt       = $this->makeExcerpt();
         $this->comment_count = $comment_count;
     }
 
@@ -42,59 +44,58 @@ class Article
         return $this->word_count;
     }
 
-    public function setWordCount(int $count):void 
+    public function setWordCount(int $count): void 
     {
         if ($count < 0) {
-            throw new InvalidArgumentException("word count cannot be negative");
+            throw new InvalidArgumentException("Word count cannot be negative");
         }
         $this->word_count = $count;
     }
 
-
-    public function make_excerpt(int $limit = 50) 
+    private const DEFAULT_EXCERPT_LIMIT  = 50;
+    public function makeExcerpt(int $limit = self::DEFAULT_EXCERPT_LIMIT): string 
     {
     // Case 1: text is already short enough - return it untouched
-        if ( strlen($this->longer_text) <= $limit ) {
+        if ( mb_strlen($this->longer_text) <= $limit ) {
             return $this->longer_text;
         }
 
         // Case 2 and 3: here the text is too long
 
         // find a space within $limit
-        $space_pos = strrpos( substr( $this->longer_text, 0, $limit ), " " );
+        $slice = mb_substr( $this->longer_text, 0, $limit);
+        $space_pos = strrpos( $slice, ' ');
 
 
         // Case 2: a space was found: cut cleanly at that space
         if ( $space_pos !== false ) {
-            return substr( $this->longer_text, 0, $space_pos). "...";
+            return mb_substr( $this->longer_text, 0, $space_pos). '...';
         }
 
         // Case 3: a space wasn't found, cut at limit with ...
-        return substr($this->longer_text, 0, $limit). "...";
+        return $slice . '...';
     }
 
-    public function readtime_count(): string 
+    public function readtimeCount(): string 
     {
-        $read_time = ceil($this->word_count / WORDS_PER_MINUTE);
-        // if ( $read_time == 1 ) {
-        //     return $read_time . " min";
-        // }
-        return $read_time . ($read_time == 1 ? " min" : " mins");
+        $minutes = max(1, (int) ceil($this->word_count / WORDS_PER_MINUTE));
+        return $minutes . ($minutes === 1 ? ' min' : ' mins');
     }
 
-    public function post_has_category() {
+    public function postHasCategory( ?string $category = '' ): bool
+    {
     // check if post has category and get the category
-    $current_category = $_GET["category"] ?? "";
+    $current_category = $category ?? '';
 
-        if ($current_category == "")
+        if ($current_category === "")
         {
             return true;
         }
 
-        if ( in_array($current_category, $this->tags) ) 
+        if ( in_array($current_category, $this->tags, true) ) 
         {
             return true;
-        };
+        }
         return false;
     }
 
@@ -112,25 +113,24 @@ class Article
             image:         $row["image"] ?? null,
             badge:         $row["badge"] ?? null,
             tags:          $tags,
-            word_count:    (int)($row["word_count"] ?? 0),
+            word_count:    (int) ($row["word_count"] ?? 0),
             author:        $row["author"] ?? null,
             date:          (string) $row["published_at"],
             comment_count: (int) ($row['comment_count'] ?? 0)
         );
     }
 
-    public static function build_category_url(string $tag): string 
+    public static function buildCategoryUrl(string $tag): string 
     {
         return http_build_query(["category" => $tag]);
     }
 
-    public function renderTagLinks():string {
-        $html = "";
+    public function renderTagLinks(): string 
+    {
+        $html = '';
         foreach ($this->tags as $tag) { 
-
-            $category_url = Article::build_category_url($tag);
-       
-            $html .= '<a href="?' . $category_url . '#recent" class="span hover-2">'.htmlspecialchars($tag) . '</a>';
+            $href = e(url('?' . self::buildCategoryUrl($tag) . '#recent'));       
+            $html .= '<a href="' . $href . 'class="span hover-2">' . e($tag) . '</a>';
         }
 
         return $html;
@@ -182,10 +182,14 @@ class Article
                 $stmt->execute([
                     ':title'      => $data['title'], 
                     ':full_text'  => $data['full_text'],
-                    ':image'      => $data['image'] !== '' ? $data['image'] : '', 
-                    ':badge'      => $data['badge'] !== '' ? $data['badge'] : '', 
+                    ':image'      => $data['image'] !== '' 
+                                     ? $data['image'] 
+                                     : DEFAULT_POST_IMAGE, 
+                    ':badge'      => $data['badge'], 
                     ':word_count' => str_word_count($data['full_text']),
-                    ':author'     => $data['author'] !== '' ? $data['author'] : '',
+                    ':author'     => $data['author'] !== '' 
+                                     ? $data['author'] 
+                                     : DEFAULT_AUTHOR,
                     ':id'         => $id,
                 ]);
 
@@ -203,6 +207,35 @@ class Article
                 }
                 throw $e;
             }
+    }
+
+    public static function delete(PDO $pdo, int $id): bool 
+    {
+        try {
+            $pdo->beginTransaction();
+
+            $delete_tags = $pdo->prepare('DELETE FROM article_tag WHERE article_id = :id');
+            $delete_tags->execute([ ':id' => $id ]);
+
+            $delete_comments = $pdo->prepare('DELETE FROM comments WHERE article_id = :id');
+            $delete_comments->execute([ ':id' => $id ]);
+
+            $delete_article = $pdo->prepare('DELETE FROM articles WHERE id = :id');
+            $delete_article->execute([ ':id' => $id ]);
+
+            $deleted = $delete_article->rowCount() > 0;
+
+            $pdo->commit();
+
+            return $deleted;
+        }
+        catch( Throwable $e ) {
+            if ( $pdo->inTransaction() )
+            {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     private static function syncTags(PDO $pdo, int $articleId, array $tagIds): void 
@@ -246,9 +279,13 @@ class Article
                 $stmt->execute([       
                      ':full_text'    => $data['full_text'],
                      ':title'        => $data['title'], 
-                     ':image'        => $data['image'] !== '' ? $data['image']: DEFAULT_POST_IMAGE,
+                     ':image'        => $data['image'] !== '' 
+                                            ? $data['image']
+                                            : DEFAULT_POST_IMAGE,
                      ':badge'        => $data['badge'],
-                     ':author'       => $data['author'] !== '' ? $data['author'] : DEFAULT_AUTHOR,
+                     ':author'       => $data['author'] !== '' 
+                                            ? $data['author'] 
+                                            : DEFAULT_AUTHOR,
                      ':word_count'   => str_word_count($data['full_text']),
                      ':published_at' => date('Y-m-d')
                 ]);
@@ -268,9 +305,5 @@ class Article
                 }
                 throw $e;
             }
+        }
     }
-
-
-}
-
-?>

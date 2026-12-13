@@ -17,8 +17,8 @@
                 $current_category = $_GET["category"] ?? "";
 
                 // get category and filter posts by category
-                $filtered_posts = array_filter($collection->getArticles(),function($article) {
-                    return $article->post_has_category();
+                $filtered_posts = array_filter($collection->getArticles(),function($article) use ($current_category) {
+                    return $article->postHasCategory( $current_category );
                 });
 
                 // count filtered posts
@@ -49,8 +49,9 @@
                     <article class="recent-post-card">
                         <figure class="card-banner img-holder" style="--width: 271; --height: 258 ;">
                         
-                            <img src="<?= htmlspecialchars($article->image ?? './assets/images/recent-post-1.jpg')  ?>" 
-                                alt="<?= htmlspecialchars($article->title) ?>" 
+                            <img src="<?= e($article->image ?? 
+                                asset('images/recent-post-1.jpg'))  ?>" 
+                                alt="<?= e($article->title) ?>" 
                                 width="271" 
                                 height="258" 
                                 class="img-cover" 
@@ -58,15 +59,17 @@
                         </figure>
                         <div class="card-content">
                             <span class="card-badge">
-                                <?= htmlspecialchars($article->badge ?? '') ?>
+                                <?= e($article->badge ?? '') ?>
                             </span>
 
                             <h3 class="headline headline-3 card-title">
-                                <a href="article.php?id=<?= $article->id ?>" class="link hover-2">
-                                    <?= htmlspecialchars($article->title) ?></a>
+                                <a href="<?= url('article.php?id='.$article->id) ?>" 
+
+                                    class="link hover-2">
+                                    <?= e($article->title) ?></a>
                             </h3>
                             <p class="card-text">
-                                <?= htmlspecialchars($article->getExcerpt()) ?>
+                                <?= e($article->getExcerpt()) ?>
                             </p>
 
                             <div class="card-wrapper">
@@ -76,10 +79,14 @@
 
                                 <div class="wrapper">
                                     <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
-                                    <span class="span"><?= htmlspecialchars($article->getReadTime()) ?></span>
+                                    <span class="span">
+                                        <?= e($article->getReadTime()) ?>
+                                    </span>
                                 </div>
 
-                                <a href="article.php?id=<?= $article->id ?>#comments" class="wrapper hover-2">
+                                <a  href="<?= url(
+                                    'article.php?id='.$article->id).'#comments' ?>" 
+                                    class="wrapper hover-2">
                                     <ion-icon name="chatbubble-outline" aria-hidden="true"></ion-icon>
                                     <span class="span"><?= $article->comment_count ?></span>
                                 </a>

@@ -23,8 +23,9 @@
             <li>
                 <article class="card feature-card">
                     <figure class="card-banner img-holder" style="--width: 1602; --height: 903;">
-                        <img src="<?= htmlspecialchars($article->image ?? './assets/images/featured-1.png') ?>"
-                            alt="<?= htmlspecialchars($article->title) ?>" 
+                        <img src="
+                        <?= e($article->image ?? asset('images/featured-1.png') ) ?>"
+                            alt="<?= e($article->title) ?>" 
                             class="img-cover"
                             width="1602" loading="lazy" height="903">
                     </figure>
@@ -40,45 +41,58 @@
                             </div>
                         </div>
                         <h3 class="headline headline-3">
-                            <a href="article.php?id=<?= $article->id ?>" class="card-title hover-2">
-                                <?= htmlspecialchars($article->title); ?>
+                            <a href="<?= url('article.php?id='.$article->id) ?>"  
+                               class="card-title hover-2">
+                                <?= e($article->title) ?>
                             </a>
                         </h3>
                         <div class="card-wrapper">
                             <div class="profile-card">
-                                <img src="./assets/images/author-1.png" width="48" height="48"
-                                    loading="lazy" alt="<?= htmlspecialchars($article->author ?? 'Author') ?>" class="profile-banner">
+                                <img src="<?= e(asset('images/author-1.png')) ?>"
+                                     width="48" 
+                                     height="48"
+                                     loading="lazy" 
+                                     alt="<?= e($article->author ?? 'Author') ?>" 
+                                     class="profile-banner">
                                 <div>
                                     <p class="card-title">
-                                        <?= 
-                                        htmlspecialchars($article->author ?? 'Unknown') ?> 
+                                        <?= e($article->author ?? 'Unknown') ?> 
                                     </p>
                                     <p class="card-subtitle">
-                                        <?= 
-                                        htmlspecialchars($date->format(DATE_FORMAT_POST))
-                                        ?>
+                                        <?= e($date->format(DATE_FORMAT_POST)) ?>
                                     </p>
                                 </div>
                             </div>
-                            <a href="article.php?id=<?= $article->id ?>" class="card-btn">Read more</a>
+                            <a href="<?= url('article.php?id='.$article->id) ?>" 
+                               class="card-btn"
+                            >
+                                Read more
+                            </a>
                         </div>
                     </div>
                 </article>
             </li>
             <?php endforeach ?>
         </ul>
+        
         <?php
 
         // show max articles, don't exceed $articles_total_count
         $articles_to_show = min($articles_current_count + 2, $articles_total_count);
         
         if ($articles_current_count < $articles_total_count): ?>
-            <a href="./?show=<?= $articles_to_show ?>#featured" class="btn btn-secondary">
+
+            <a href="<?= url('./?show='.$articles_to_show.'#featured') ?>" 
+               class="btn btn-secondary">
                 <span class="span">Show more posts</span>
                 <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
             </a>
             <?php endif; ?>
     </div>
-    <img src="./assets/images/shadow-3.svg" width="500" height="1600" loading="lazy" alt=""
-        class="feature-bg">
+    <img src="<?= asset('images/shadow-3.svg') ?>" 
+         width="500" 
+         height="1600" 
+         loading="lazy"
+         class="feature-bg"
+    >
 </section>

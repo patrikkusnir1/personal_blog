@@ -1,19 +1,19 @@
     <!-- 
       -  #FOOTER
      -->
-<?php require_once __DIR__ . '/../classes/ArticleCollection.php' ?>
     <footer>
         <div class="card footer">
             <div class="section footer-top">
                 <div class="footer-brand">
-                    <a href="#" class="logo">
-                        <img src="./assets/images/patrik-high-resolution-logo-transparent.png" width="119" height="37"
-                            loading="lazy" alt="Patrik logo">
+                    <a href=" <?= e(url()) ?> " class="logo">
+                        <img src=" <?= e(asset('images/patrik-high-resolution-logo-transparent.png'))?>"
+                         width="119" 
+                         height="37"
+                         loading="lazy" 
+                         alt="Patrik logo">
                     </a>
                     <p class="footer-text">
-                        When an unknown prnoto sans took a galley and scrambled it to make specimen book not only five
-                        When an unknown prnoto
-                        sans took a galley and scrambled it to five centurie.
+                        It was fun to create this website :)
                     </p>
                     <p class="footer-list-title footer-text address">
                         Eastern Slovakia, in the middle <br>
@@ -26,19 +26,21 @@
                     </p>
                     <ul>
                         <?php
-                            $categories = isset($collection) ? $collection->get_tags() : ($tags_array ?? []);
+                            $categories = isset($collection) 
+                                ? $collection->get_tags() 
+                                : ($tags_array ?? []);
                             
-                            foreach ($categories as $tag) {
-                                $encoded_tag = urlencode($tag);
-                                  
-                                echo "
+                            foreach ($categories as $tag): 
+                                $category_url = 
+                                url('?category='. urlencode((string) $tag).'#recent');
+                            ?>
                                 <li>
-                                    <a href='index.php?category={$encoded_tag}#recent' class='footer-link hover-2'>
-                                        " . htmlspecialchars($tag) . "
+                                    <a href="<?= $category_url ?>" 
+                                       class='footer-link hover-2'>
+                                        <?= e( (string) $tag) ?>
                                     </a>
-                                </li>";
-                            }
-                        ?>
+                                </li>
+                            <?php endforeach; ?>
                     </ul>
                 </div>
 
@@ -111,12 +113,18 @@
 
 
     <!-- custom js link -->
-    <script src="./assets/js/jquery.js"></script>
-    <script src="./assets/js/script.js"> </script>
+    <script 
+        src="<?= e(asset( 'js/jquery.js' )) ?>">
+    </script>
+    <script 
+        src="<?= e(asset( 'js/script.js' )) ?>">
+    </script>
 
     <!-- ionicon link -->
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js">
+    </script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js">
+    </script>
 </body>
 
 </html>

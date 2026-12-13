@@ -49,24 +49,31 @@ function show_topics($collection, $topics) {
     
     // define placeholder images - repeating list
     $placeholder_images = [
-        "./assets/images/topic-1.png",
-        "./assets/images/topic-2.png",
-        "./assets/images/topic-3.png",
-        "./assets/images/topic-4.png",
-        "./assets/images/topic-5.png",
+        "images/topic-1.png",
+        "images/topic-2.png",
+        "images/topic-3.png",
+        "images/topic-4.png",
+        "images/topic-5.png",
     ];
 
     foreach ($topics as $index => $tag):
         $tag_count = $collection->post_has_tags($tag);
-        $image_path = pick_image($placeholder_images, $index);
-        $safe_tag = htmlspecialchars($tag, ENT_QUOTES, 'UTF-8');
-        $category_url = Article::build_category_url($tag);
+        $image_path = asset(pick_image($placeholder_images, $index));
+        $safe_tag = e($tag);
+        $category_url = Article::buildCategoryUrl($tag);
 ?>
         <li class="slider-item">
-            <a href="?<?= $category_url ?>#recent" class='slider-card'>
+            <a href="<?= e(url('?' . $category_url . '#recent')) ?>" 
+               class='slider-card'
+            >
                 <figure class="slider-banner img-holder" style="--width: 507; --height: 608;">
-                    <img src="<?= $image_path ?>" width="507" height="608"
-                        loading="lazy" alt="<?= $safe_tag ?>" class="img-cover">
+                    <img src="<?= e($image_path) ?>" 
+                         width="507" 
+                         height="608"
+                         loading="lazy" 
+                         alt="<?= $safe_tag ?>" 
+                         class="img-cover"
+                    >
                 </figure>
                 <div class="slider-content">
                     <span class="slider-title"><?= $safe_tag ?></span>
@@ -85,24 +92,23 @@ function show_categories( $topics ) {
 
     // define placeholder images - repeating list
     $placeholder_images = [
-        "./assets/images/tag1.png",
-        "./assets/images/tag2.png",
-        "./assets/images/tag3.png",
-        "./assets/images/tag4.png",
-        "./assets/images/tag5.png",
-        "./assets/images/tag6.png",
-        "./assets/images/tag7.png",
-        "./assets/images/tag8.png",
-        "./assets/images/tag9.png",
-        "./assets/images/tag10.png",
-        "./assets/images/tag11.png",
-        "./assets/images/tag12.png",
-
+        "images/tag1.png",
+        "images/tag2.png",
+        "images/tag3.png",
+        "images/tag4.png",
+        "images/tag5.png",
+        // "images/tag6.png",
+        "images/tag7.png",
+        "images/tag8.png",
+        "images/tag9.png",
+        "images/tag10.png",
+        "images/tag11.png",
+        "images/tag12.png",
     ];
     foreach ($topics as $index => $tag) {
         // get the image based on index - repeating every 5
-        $image_path = pick_image($placeholder_images, $index);
-        $safe_tag = htmlspecialchars($tag, ENT_QUOTES, 'UTF-8');
+        $image_path = asset(pick_image($placeholder_images, $index));
+        $safe_tag = e($tag);
 
         $a_url = http_build_query([ 
            "category" => $tag, // raw tag for URL encoding
@@ -169,18 +175,18 @@ function render_not_found(
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title><?= htmlspecialchars($message) ?></title>
+        <title><?= e($message) ?></title>
         <link rel="stylesheet" href="assets/css/style.css">
     </head>
     <body class="not-found-page" >
         <div class="card not-found-card">
             <h1 class="headline headline-2 not-found-title">
-                <?= htmlspecialchars($message) ?>
+                <?= e($message) ?>
             </h1>
             <p class="not-found-text">
                 Redirecting you in <?= $delay ?> seconds...
             </p>
-            <p><a href="<?= htmlspecialchars( $redirect )?>">Go there now</a></p>
+            <p><a href="<?= e( $redirect )?>">Go there now</a></p>
         </div>
     </body>
 </html>
@@ -288,7 +294,7 @@ function validate_comment_input(
         $errors[] = 'Comment text is required';
     } else if ( mb_strlen($data['comment_text']) > MAX_COMMENT_LENGTH )
     {
-        $errors[] = 'Your comment is too long (max ' . MAX_COMMENT_LENGTH . ' characters.)';
+        $errors[] = 'Your comment is too long (max ' . MAX_COMMENT_LENGTH . ' characters).';
     }
 
     return [
@@ -328,7 +334,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
             <div class="card comment-card" 
                  data-comment-id="<?= (int) $comment["comment_id"] ?>">
                 <p class="card-text">
-                    <?= nl2br(htmlspecialchars($comment['comment_text'])) ?>
+                    <?= nl2br(e($comment['comment_text'])) ?>
                 </p>
                 <?php if ($is_editable): ?>
                     <div class="comment-actions">
@@ -346,7 +352,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
                                    value="<?= (int) $article_id ?>">
 
                             <input type="hidden" name="csrf_token"
-                                   value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                                   value="<?= e($_SESSION['csrf_token']) ?>">
 
                             <button type="submit" class="delete-comment"
                                     aria-label="Delete comment"
@@ -360,11 +366,11 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
                 <div class="profile-card">
                     <div>
                         <p class="card-title">
-                            <?= htmlspecialchars($comment['author_name']) ?>
+                            <?= e($comment['author_name']) ?>
                         </p>
 
                         <time class="card-date" 
-                              datetime="<?= $comment['created_at'] ?>">
+                              datetime="<?= e($comment['created_at']) ?>">
                              <?= date(DATE_FORMAT_DATETIME, 
                                  strtotime($comment['created_at']) )
                              ?>
@@ -374,6 +380,23 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
             </div>
         </li>
         <?php return (string) ob_get_clean();
+}
+
+function e(string $value): string 
+{
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+}
+
+function url( string $path = '', string $base = BASE_URL ): string
+{
+    $url = rtrim($base, '/') . '/' . ltrim($path, '/');
+    return filter_var($url, FILTER_SANITIZE_URL );
+}
+
+function asset( string $path, string $base = BASE_URL . '/assets/' ): string
+{
+    $url = rtrim($base, '/') . '/' . ltrim($path, '/');
+    return filter_var( $url, FILTER_SANITIZE_URL );
 }
 
 
