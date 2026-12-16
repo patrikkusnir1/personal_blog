@@ -1,5 +1,6 @@
 {
     "require": {
-        "tamtamchik/simple-flash": "^4.0"
+        "tamtamchik/simple-flash": "^4.0",
+        "filp/whoops": "^2.19"
     }
 }
