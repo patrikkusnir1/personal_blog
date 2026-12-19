@@ -1,11 +1,14 @@
 <?php 
 	declare(strict_types=1);
-	require_once __DIR__ . '/includes/init.php';
 
 	use function Tamtamchik\SimpleFlash\flash;
+	
+	require_once __DIR__ . '/../src/init.php';
+
+
 
 	// 1. Only allow POST requests from an admin
-	if ( ! can_edit() || ($_SERVER['REQUEST_METHOD'] !== "POST") )
+	if ( ! can_edit() || ($_SERVER['REQUEST_METHOD'] !== 'POST') )
 	{
 		header('Location: ' . url('index.php'));
 		exit;

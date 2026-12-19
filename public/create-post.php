@@ -1,9 +1,12 @@
 <?php 
 	declare(strict_types=1);
-	require_once __DIR__ . '/includes/init.php';
-
 
 	use function Tamtamchik\SimpleFlash\flash;
+	
+	require_once __DIR__ . '/../src/init.php';
+
+
+
 
 	// 1. Check admin rights first
 	if ( ! can_edit() ) 
@@ -74,7 +77,7 @@
 		}	
 	}
 
-include_once __DIR__ . '/includes/header.php'; 
+require_once VIEWS_PATH . '/header.php'; 
 ?>
 
 <main>
@@ -94,7 +97,7 @@ include_once __DIR__ . '/includes/header.php';
 				</div>
 			<?php endif; ?>
 
-			<form action="<?= e(url('create-post.php')) ?> " 
+			<form action="<?= e(url('create-post.php')) ?>" 
 				  method="POST" 
 				  class="post-form card">
 					<input type="hidden" name="csrf_token" 
@@ -103,7 +106,8 @@ include_once __DIR__ . '/includes/header.php';
 
 					<div class="form-group">
 						<label for="title" class="form-label">Article title</label>
-						<input type="text" id="title" name="title" class="input-field"       placeholder="Enter title..." required 
+						<input type="text" id="title" name="title" class="input-field"       placeholder="Enter title..." required
+							   maxlength="<?= MAX_FIELD_LENGTH ?>" 
 						       value="<?= e($title) ?>">		
 					</div>
 
@@ -111,13 +115,18 @@ include_once __DIR__ . '/includes/header.php';
 						<div class="form-group">
 							<label for="badge" class="form-label">Badge</label>
 							<input type="text" id="badge" name="badge" class="input-field" placeholder="e.g Working Tips"
-							value="<?= e($badge) ?>">
+							 maxlength="<?= MAX_FIELD_LENGTH ?>" 
+							 value="<?= e($badge) ?>">
 						</div>
 
 						<div class="form-group">
 							<label for="author" class="form-label">Author</label>
-							<input type="text" id="author" name="author" class="input-field"
-							value="<?= e($author) ?>" 
+							<input type="text" 
+								   id="author" 
+								   name="author" 
+								   class="input-field"
+								   maxlength="<?= MAX_FIELD_LENGTH ?>"
+							   	   value="<?= e($author) ?>" 
 							>
 						</div>
 					</div>
@@ -152,7 +161,9 @@ include_once __DIR__ . '/includes/header.php';
 					<!-- full article body -->
 					<div class="form-group">
 						<label for="full_text" class="form-label">Content</label>
-				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required><?= e($full_text)?></textarea>
+						<!-- don't change textarea whitespace! -->
+				    	<textarea id="full_text" name="full_text" class="input-field" rows="12" placeholder="Write your article..."  required>
+				    		<?= e($full_text)?></textarea>
 					</div>
 
 					<div class="form-footer">
@@ -176,7 +187,8 @@ include_once __DIR__ . '/includes/header.php';
 <?php 
 // fetch categories for footer
 	$tags_array = array_column($tags, 'name');
-	include_once __DIR__ . '/includes/footer.php'; 
+	
+	require_once VIEWS_PATH . '/footer.php'; 
 ?>
 
 

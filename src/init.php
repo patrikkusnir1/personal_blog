@@ -1,27 +1,33 @@
 <?php 
 	declare(strict_types=1);
 
+	// define paths
+	define('ROOT_PATH', dirname(__DIR__));
+	define('VIEWS_PATH', ROOT_PATH . '/views');
+
 	if (session_status() === PHP_SESSION_NONE)
 	{
 		session_start();
 	} 
 
-	$config = require_once __DIR__ . "/config.php";
-	require_once __DIR__ . '/../vendor/autoload.php';
-	require_once __DIR__ . "/db.php";
-	require_once __DIR__ . '/functions.php';
+	require_once ROOT_PATH . '/vendor/autoload.php';
 
-	// autoload classes
-	spl_autoload_register( function(string $class  ): void 
+	// Autoload project classes from src/
+	spl_autoload_register( function (string $class ): void 
 	{
-		$file = __DIR__ . '/../classes/' . $class . '.php';
+		$file = ROOT_PATH . '/src/' . $class . '.php';
 		if (file_exists($file))
 		{
 			require_once $file;
 		}
 	});
 
-	// generate random csfr token
+	$config = require ROOT_PATH . '/config/config.php'; 
+	require_once ROOT_PATH . '/src/functions.php';
+	require_once ROOT_PATH . '/config/db.php';
+
+	// Generate random csfr token
 	if (empty($_SESSION['csrf_token'])) {
 		$_SESSION['csrf_token'] = bin2hex(random_bytes(CSRF_TOKEN_BYTES));
 	}
+

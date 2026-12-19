@@ -1,7 +1,7 @@
 <?php 
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/init.php';
+require_once __DIR__ . '/../src/init.php';
 
 // create articles
 $collection = ArticleCollection::fromDatabase($pdo);
@@ -17,7 +17,7 @@ $articles_total_count = count($collection->getArticles());
 $visit_count = 5;
 
 
-include_once __DIR__ . '/includes/header.php';
+require_once VIEWS_PATH . '/header.php';
 
 ?> 
 
@@ -25,12 +25,12 @@ include_once __DIR__ . '/includes/header.php';
 
     <main>
             <?php 
-                include_once __DIR__ . '/includes/hero.php'; 
-                include_once __DIR__ . '/includes/topics-slider.php';
-                include_once __DIR__ . '/includes/feature-posts.php';
-                include_once __DIR__ . '/includes/popular-tags.php';
-                include_once __DIR__ . '/includes/recent-posts.php';
+                include_once VIEWS_PATH . '/hero.php'; 
+                include_once VIEWS_PATH . '/topics-slider.php';
+                include_once VIEWS_PATH . '/feature-posts.php';
+                include_once VIEWS_PATH . '/popular-tags.php';
+                include_once VIEWS_PATH . '/recent-posts.php';
             ?>
     </main>
 
-    <?php include_once __DIR__ . '/includes/footer.php'; ?>
+    <?php require_once VIEWS_PATH . '/footer.php'; ?>

@@ -1,4 +1,7 @@
 <?php 
+declare(strict_types=1);
+
+
 function pick_image(array $images, int $index): string
 {
 	$image_index = $index % count($images);
@@ -16,33 +19,28 @@ function render_arrow_link($category, $page, $ariaLabel, $iconName)
          	"page" => $page,
         ]
     ); 
+
+    $href = e('?' . $array . '#recent');
     
-    echo '
-    <a href="?'.$array.'#recent" class="pagination-btn" aria-label="'.$ariaLabel.'">
-    	<ion-icon name="'.$iconName.'" aria-hidden="true"></ion-icon>
-	</a>';
+    echo '<a href="' . $href . '" class="pagination-btn" aria-label="' . e($ariaLabel) . '">';
+    echo '<ion-icon name="' . e($iconName) . '" aria-hidden="true"></ion-icon></a>';
 }
 
 function render_number_link($category, $page, $isActive = false)
 {
-
 
         $array = http_build_query(  
             [
                 "category" => $category,
                 "page" => $page,
             ]
-        ); 
+        );
 
+        $href = e('?' . $array . '#recent');
+        $activeClass = $isActive ? 'active' : '';
 
-        if ( $isActive ) 
-        {
-            echo "<a href='?$array#recent' class='pagination-btn active'>$page</a>";
-        } 
-        else 
-        {
-            echo "<a href='?$array#recent' class='pagination-btn'>$page</a>";
-        }
+        echo '<a href="' . $href . '" class="pagination-btn' . $activeClass . '">' 
+        . e((string) $page) . '</a>';
 }
 
 function show_topics($collection, $topics) {
@@ -55,6 +53,7 @@ function show_topics($collection, $topics) {
         "images/topic-4.png",
         "images/topic-5.png",
     ];
+
 
     foreach ($topics as $index => $tag):
         $tag_count = $collection->post_has_tags($tag);
@@ -114,14 +113,14 @@ function show_categories( $topics ) {
            "category" => $tag, // raw tag for URL encoding
            "show"     => $articles_to_show,
         ]);
-
-        echo "
-        <li>
-            <a class='card tag-btn' href='?$a_url#recent'>
-                <img src='$image_path' width='32' height='32' loading='lazy' alt='$safe_tag'>
-                <p class='btn-text'>$safe_tag</p>
-            </a>
-        </li>";
+        $href = e('?' . $a_url . '#recent');
+        
+        echo '<li>';
+        echo '<a class="card tag-btn" href="' . $href . '"> ';
+        echo '<img src="' . e($image_path) . '" width="32" height="32" loading="lazy" alt=" ' . $safe_tag . '">';
+        echo '<p class="btn-text">' . $safe_tag . '</p>';
+        echo '</a>';
+        echo '</li>';
     }
 }
 /**
@@ -176,7 +175,7 @@ function render_not_found(
     <head>
         <meta charset="UTF-8">
         <title><?= e($message) ?></title>
-        <link rel="stylesheet" href="assets/css/style.css">
+        <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
     </head>
     <body class="not-found-page" >
         <div class="card not-found-card">
@@ -197,7 +196,7 @@ function render_not_found(
 function validate_id(int $input_type, string $key): ?int
 {
     $options = ["options" => 
-                    [ "min_range" => 1 ] 
+                    [ "min_range" => MIN_ENTITY_ID ] 
                ];
 
     $id = filter_input($input_type, $key, FILTER_VALIDATE_INT, $options);
@@ -207,11 +206,11 @@ function validate_id(int $input_type, string $key): ?int
 function validate_article_input(array $input, array $valid_tag_ids): array
 {
     $data = [
-       'title'     => trim((string) ($input['title'] ?? '')),
-       'badge'     => trim((string) ($input['badge'] ?? '')),
-       'author'    => trim((string) ($input['author'] ?? '')),
-       'image'     => trim((string) ($input['image'] ?? '')),
-       'full_text' => trim((string) ($input['full_text'] ?? '')),
+       'title'     => is_string($input['title'] ?? '') ? trim($input['title']) : '',
+       'badge'     => is_string($input['badge'] ?? '') ? trim($input['badge']) : '',
+       'author'    => is_string($input['author'] ?? '')? trim($input['author']): '',
+       'image'     => is_string($input['image'] ?? '') ? trim($input['image']) : '',
+       'full_text' => is_string($input['full_text'] ?? '') ? trim($input['full_text']) : '',
     ];
 
     $raw_tags = is_array($input['tags'] ?? null) ? $input['tags'] : [];
@@ -306,6 +305,8 @@ function validate_comment_input(
 function csrf_token_is_valid(): bool 
 {
     return isset( $_POST['csrf_token'], $_SESSION['csrf_token'] ) 
+        && is_string( $_POST['csrf_token'] )
+        && is_string( $_SESSION['csrf_token'] )
         && hash_equals( $_SESSION['csrf_token'], $_POST['csrf_token']);
 }
 
@@ -334,7 +335,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
             <div class="card comment-card" 
                  data-comment-id="<?= (int) $comment["comment_id"] ?>">
                 <p class="card-text">
-                    <?= nl2br(e($comment['comment_text'])) ?>
+                    <?= e($comment['comment_text']) ?>
                 </p>
                 <?php if ($is_editable): ?>
                     <div class="comment-actions">
@@ -342,7 +343,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
                             Edit
                         </button>
 
-                        <form action="includes/delete-comment.php" method="POST"
+                        <form action="<?= e(url('api/delete-comment.php')) ?>" method="POST"
                               class="delete-comment-form"
                               > 
                             <input type="hidden" name="comment_id"

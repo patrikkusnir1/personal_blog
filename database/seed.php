@@ -1,6 +1,15 @@
 <?php 
-require __DIR__ . "/../includes/db.php";
-require __DIR__ . "/../includes/posts.php";
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli')
+{
+	http_response_code(403);
+	exit('CLI only');
+
+}
+
+require __DIR__ . "/../config/db.php";
+require __DIR__ . "/posts.php";
 
 function insert_article(PDO $pdo, array $post, string $longer_text ): int {
 	// build sql
@@ -17,9 +26,9 @@ function insert_article(PDO $pdo, array $post, string $longer_text ): int {
 		":word_count" => $post['word_count'],
 		":published_at" => $post['date'],
 	]);
+	
 	// return new id
-	$newId = $pdo->lastInsertId();
-	return $newId;
+	return (int) $pdo->lastInsertId();;
 }
 
 
@@ -33,14 +42,14 @@ function get_or_create_tag(PDO $pdo, string $tagName): int
 
     // if found, return its id
     if ($row !== false) {
-        return $row['id'];
+        return (int) $row['id'];
     }
     // if not found, insert it, and return new id
     else {
         $sql = "INSERT INTO tags (name) VALUES (:name)";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([":name" => $tagName]);
-        return $pdo->lastInsertId();
+        return (int) $pdo->lastInsertId();
     }
 }
 
@@ -51,13 +60,35 @@ function link_tag_to_article(PDO $pdo, int $article_id, int $tag_id): void {
 						":tag_id"     => $tag_id]);
 }
 
-foreach ($posts as $key => $post) {
+try {
+		$pdo->beginTransaction();
 
-	$newId = insert_article($pdo, $post, $longer_texts[$key]);
 
-	foreach ($post["tags"] as $tag) {
-		$tagId = get_or_create_tag($pdo, $tag);
-		// link tagId and newId
-		link_tag_to_article($pdo, $newId, $tagId);
+		foreach ($posts as $key => $post) {
+
+		if ( !isset($longer_texts[$key]) )
+		{
+			throw new RuntimeException("Missing longer_texts entry for key: ${$key} ");
+		}
+
+		$newId = insert_article($pdo, $post, $longer_texts[$key]);
+
+		foreach ($post["tags"] as $tag) {
+			$tagId = get_or_create_tag($pdo, $tag);
+			// link tagId and newId
+			link_tag_to_article($pdo, $newId, $tagId);
+		}
+
+		$pdo->commit();
+		echo "Seeded " . count($posts) . " articles successfully.\n";
 	}
+} catch (Throwable $e) {
+		if ($pdo->inTransaction()) {
+			$pdo->rollBack();
+		}
+
+		fwrite(STDERR, "Seed failed: {$e->getMessage()}\n");
+		exit(1);
 }
+
+

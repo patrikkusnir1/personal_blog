@@ -1,11 +1,4 @@
 <?php 
-if ( session_status() === PHP_SESSION_NONE ) {
-    session_start();
-}
-
-require_once __DIR__ . '/functions.php';
-require_once __DIR__ . '/../vendor/autoload.php';
-
 use function Tamtamchik\SimpleFlash\flash;
 
 // variables
@@ -13,7 +6,7 @@ use function Tamtamchik\SimpleFlash\flash;
 $name = "Patrik";
 $full_name = "Patrik Kusnir";
 $user_logged_in = true;
-$new_messages_count = 3;
+(int) $new_messages_count = 3;
 ?>
 
 
@@ -38,7 +31,7 @@ $new_messages_count = 3;
         -favicon 
     -->
     <link rel="shortcut icon" 
-          href="<?= e(url( 'favicon.svg' )) ?>"
+          href="<?= e(asset( 'images/favicon.svg' )) ?>"
           type="image/svg+xml">
 
     <!-- 
@@ -52,8 +45,7 @@ $new_messages_count = 3;
     <!-- 
         -custom css link 
     -->
-    <link rel="stylesheet" 
-          href="<?=e(asset('css/style.css'))?> ">
+    <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 
     <!-- preload images -->
     <link rel="preload" as="image" href="<?= e( asset('images/author.png') ) ?>">
@@ -70,7 +62,7 @@ $new_messages_count = 3;
 
     <header class="header" data-header>
         <div class="container">
-            <a href=" <?= e( url() ) ?>" class="logo">
+            <a href=" <?= e(url()) ?>" class="logo">
                 <img 
                     src="<?=e( asset('images/patrik-high-resolution-logo-transparent.png') )?>" 
                     width="119" 
@@ -136,7 +128,7 @@ $new_messages_count = 3;
                 <?php if (can_edit()): ?>
                     <div class="navbar-bottom">
                         <div class="profile-card">
-                            <img src="<?= e(asset('images/author.jpg')) ?>" 
+                            <img src="<?= e(asset('images/author.png')) ?>" 
                                  alt="Patrik" 
                                  class="profile-banner" 
                                  width="48"
@@ -171,6 +163,7 @@ $new_messages_count = 3;
                                     <a class="navbar-bottom-link hover-1">Account setting</a>
                                 </li>
                                 <li>
+                                    <!-- TODO -->
                                     <a href="<?= e(url('signout.php')) ?>" 
                                        class="navbar-bottom-link hover-1">
                                        Signout

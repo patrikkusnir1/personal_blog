@@ -211,8 +211,12 @@ $(document).on("click", "#featured  a.btn-secondary", function( event ) {
 
 const ajaxSelectors = "#recent .pagination a.pagination-btn, .card-tag a, #topics .slider-list a, .footer .footer-link, .tags .tag-btn"
 // 2. handle clicks on pagination links and arrows
-$(document).on
-    ('click', ajaxSelectors, function(event) {
+$(document).on('click', ajaxSelectors, function(event) {
+        // Let the browser navigate normally on pages without the #recent selection
+        if (!$("#recent .post-main").length) {
+            return;
+        }
+
         // stop the browser from navigating to another page
         event.preventDefault();
 
@@ -262,6 +266,8 @@ $(document).on
 // 4. Smooth scroll for navbar links (fixed header height)
     $(".navbar-link").on("click", function(event) {
         const targetHash = this.hash; // e.g. #topics
+        if (!targetHash) return;
+
         const targetSection = $(targetHash);
         
         if (targetSection.length) {
@@ -313,38 +319,6 @@ $(document).on
                     commentForm[0].reset();
                 }
             });
-
-                    // let newComment = $(`
-                    //     <li>
-                    //         <div class="card comment-card" data-comment-id="${data.comment.id}">
-                    //             <p class="card-text">${data.comment.comment_text}</p>
-
-                    //             <div class="comment-actions">
-                    //                 <button type="button" class="edit-comment">Edit</button>
-
-                    //                 <form action="includes/delete-comment.php" method="POST" class="delete-comment-form">
-                    //                     <input type="hidden" name="comment_id" value="${data.comment.id}">
-                    //                     <input type="hidden" name="article_id" value="${articleId}">
-                    //                     <input type="hidden" name="csrf_token" value="${csrfToken}">
-
-                    //                     <button type="submit" class="delete-comment" aria-label="Delete comment" title="Delete comment">
-                    //                         <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
-                    //                     </button>
-                    //                 </form>
-                    //             </div>
-                                
-                    //             <div class="profile-card">
-                    //                 <div>
-                    //                     <p class="card-title">${data.comment.author_name}</p>
-                    //                     <time class="card-date">${data.comment.created_at}</time>
-                    //                 </div>
-                    //             </div>
-                    //         </div>
-                    //     </li>
-                    // `).hide();
-
-                    
-            
 
             req.fail(function (xhr) {
                 let message = xhr.responseJSON && xhr.responseJSON.message
@@ -457,7 +431,7 @@ $(".comment-list").on("click", ".edit-comment", function() {
         saveButton.prop("disabled", true);
 
         $.ajax({
-            url: "includes/edit-comment.php",
+            url: $("#comment-form").data("edit-url"),
             type: "POST",
             dataType: "json",
             data: {
@@ -565,52 +539,3 @@ if ($flash.length) {
         });
     }, 4000)
 }
-
-
-
-
-
-// load function
-    // load(
-    //     url + " #recent .post-main > *",
-    //     function(response, status, xhr) {
-    //         if (status === 'error') {
-    //             console.log( 
-    //                 "Couldn't load posts:", 
-    //                 xhr.status, 
-    //                 xhr.statusText 
-    //             );
-    //         } else  {
-    //             // add animation class to articles
-    //             $(".post-main .recent-post-card")
-    //               .addClass("article-appear");
-
-    //             // find the first article
-    //             const firstArticle = $(".post-main .recent-post-card").first();
-
-    //             if (firstArticle.length) {
-    //                 // calculate the scroll position
-    //                 const headerHeight = $(".header").outerHeight();
-
-    //                  const scrollPosition =
-    //                 firstArticle.offset().top - headerHeight - 50;
-
-    //                 // scroll smoothly to first article
-    //                 $('html, body').animate({
-    //                 scrollTop: scrollPosition
-    //                 }, 500);
-    //             }
-
-    //             if ( updateHistory ) {
-    //                history.pushState({}, "", url); 
-    //             }
-    //         } 
-    //     }
-    // )
-
-
-
-
- 
-
-

@@ -1,6 +1,6 @@
 <?php 
 	declare(strict_types=1);
-	require_once __DIR__ . '/includes/init.php';
+	require_once __DIR__ . '/../src/init.php';
 
 	// validate id
 	$article_id = validate_id(INPUT_GET, 'id');
@@ -17,7 +17,8 @@
 		render_not_found();
 	}
 
-	include_once __DIR__ . "/includes/header.php" ?>
+	require_once VIEWS_PATH . "/header.php";
+?>
 
 <main data-article-id="<?= (int)$article->id ?>">
 	<div class="container">
@@ -31,7 +32,10 @@
 						<span class="span">Edit article</span>
 					</a>
 
-					<form action="delete-post.php" method="POST" class="delete-article-form">
+					<form action="<?= e(url('delete-post.php')) ?>" 
+						  method="POST" 
+						  class="delete-article-form"
+					>
 						<input 
 							type="hidden" 
 							name="article_id"
@@ -54,7 +58,7 @@
 
 			<?php if ($article->image): ?>
 				<figure class="card-banner img-holder article-hero" style="--width: 1602; --height: 903;">
-					<img src="<?= e($article->image) ?>" width="1602" height="903" alt="<?= e($article->title) ?>" class="img-cover">
+					<img src="<?= e(url($article->image)) ?>" width="1602" height="903" alt="<?= e($article->title) ?>" class="img-cover">
 				</figure>
 			<?php endif; ?>
 
@@ -80,10 +84,10 @@
 	        <!-- Author and published meta info -->
 	        <div class="card-wrapper"  style="margin-block: 20px 30px;">
 	        	<div class="profile-card">
-	        		<img src="<?= asset('images/author-1.png') ?>" 
+	        		<img src="<?= e(asset('images/author-1.png')) ?>" 
 	        			 width="40" 
 	        			 height="40" 
-	        			 alt=" <?= e($article->author) ?? 'Author' ?> " 
+	        			 alt="<?= e($article->author ?? 'Author') ?>" 
 	        			 class="profile-banner">
 	        		<div>
 	        			<p class="card-title">
@@ -135,12 +139,13 @@
 				<?php endif; ?>
 			</ul>
 
-			<form action="includes/add-comment.php" 
+			<form action="<?= e(url('api/add-comment.php')) ?>" 
 				  method="post" 
 				  id="comment-form" 
 				  class="comment-form card" 	
 				  data-article-id="<?= (int)$article->id ?>"
 				  data-csrf="<?= e($_SESSION['csrf_token']) ?>"
+				  data-edit-url="<?= e(url('api/edit-comment.php')) ?>"
 				  >
 				<input type="hidden" name="article_id" 
 					   value="<?= (int)$article->id ?>">
@@ -157,7 +162,10 @@
 
 				<div class="input-wrapper" style="margin-block: 15px">
 					<textarea name="comment_text" placeholder="Write your comment..." 
-							  required class="input-field" rows="4" id="text-input"></textarea>
+							  required class="input-field" rows="4" id="text-input"
+							  maxlength="<?= MAX_COMMENT_LENGTH ?>" 
+							  >
+							</textarea>
 					<span style="font-size: var(--fontSize-8); color: var(--text-slate-gray);">Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit.
 					</span>
 				</div>
@@ -176,9 +184,7 @@
 	$tags_stmt = $pdo->query("SELECT name FROM tags ORDER BY name ASC");
 	$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
 
-
-	include_once __DIR__ . "/includes/footer.php"; 
-
+	require_once VIEWS_PATH . "/footer.php"; 
 ?>
 
 

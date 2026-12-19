@@ -1,9 +1,9 @@
 <?php
 	declare(strict_types=1);
 
-	require_once __DIR__ . '/includes/init.php';
-
 	use function Tamtamchik\SimpleFlash\flash;
+	
+	require_once __DIR__ . '/../src/init.php';
 
 	// 1. Check admin rights
 	if ( ! can_edit() )
@@ -84,7 +84,7 @@
 			}
 			catch( Throwable $e ) {
 				error_log(sprintf(
-						'Create post error: %s in %s:%d',
+						'Edit post error: %s in %s:%d',
 						$e->getMessage(),
 						$e->getFile(),
 						$e->getLine()
@@ -97,7 +97,8 @@
 
 	// HTML markup
 	
-	include_once __DIR__ . '/includes/header.php';?>
+	require_once VIEWS_PATH . '/header.php';
+?>
 
 
 <main>
@@ -117,7 +118,7 @@
 				</div>
 			<?php endif; ?>
 
-			<form action="<?= e(url('edit-post.php?id=' . (int) $article->id)) ?> " 
+			<form action="<?= e(url('edit-post.php?id=' . (int) $article->id)) ?>" 
 				  method="POST" 
 				  class="post-form card">
 				<input type="hidden" name="csrf_token" 
@@ -126,7 +127,10 @@
 
 				<div class="form-group">
 					<label for="title" class="form-label">Article title</label>
-					<input type="text" id="title" name="title" class="input-field"       value="<?= e($title) ?>" placeholder="Enter title..." required>
+					<input type="text" id="title" name="title" class="input-field"       		value="<?= e($title) ?>" placeholder="Enter title..." 
+					       required
+						   maxlength="<?= MAX_FIELD_LENGTH ?>"
+					>
 				</div>
 
 				<div class="form-row">
@@ -135,14 +139,18 @@
 						<input type="text" id="badge" name="badge" 
 							   class="input-field"
 							   value="<?= e($badge) ?>"
-							   placeholder="e.g Working Tips">
+							   placeholder="e.g Working Tips"
+							   maxlength="<?= MAX_FIELD_LENGTH ?>"
+						>
 					</div>
 
 					<div class="form-group">
 						<label for="author" class="form-label">Author</label>
 						<input type="text" id="author" name="author" 
 							   class="input-field" 
-							   value="<?= e($author) ?>">
+							   value="<?= e($author) ?>"
+							   maxlength="<?= MAX_FIELD_LENGTH ?>"
+						>
 					</div>
 				</div>
 
@@ -194,9 +202,5 @@
 	// fetch categories for footer
 	$tags_array = array_column($tags, 'name');
 
-include_once __DIR__ . '/includes/footer.php'; ?>
-
-
-
-
-
+	require_once VIEWS_PATH  . '/footer.php'; 
+?>
