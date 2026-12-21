@@ -1,4 +1,4 @@
-<?php 
+<?php
 $host  = "Jozko";
 $db_name = "blogging";
 $user = "best_blogger";

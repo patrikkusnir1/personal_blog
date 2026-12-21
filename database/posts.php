@@ -10,11 +10,11 @@ $longer_texts = [
     "Discover simple and effective ways to improve your daily productivity, stay focused on important tasks, avoid distractions, and make better use of your time throughout the day." , // done
     "Traveling can change the way you see the world by introducing you to new cultures, different traditions, interesting places, and people with completely different experiences and perspectives.", // done
     "Reading books is a great way to learn something new, improve your knowledge, develop your imagination, and discover interesting ideas that can help you understand the world better.", // done
-    "Building better habits takes time and consistency, but small positive changes in your daily routine can gradually improve your productivity, motivation, health, and overall quality of life." // done
+    "Building better habits takes time and consistency, but small positive changes in your daily routine can gradually improve your productivity, motivation, health, and overall quality of life.", // done
 ];
 
 $posts = [
-    
+
     [
         "title" => "Helpful Tips for Working from Home as a Freelancer",
         "image" => "./assets/images/recent-post-1.jpg",
@@ -22,9 +22,9 @@ $posts = [
         "tags"  => ["Productivity", "Work"],
         "word_count" => 100,
         "author" => "Elena",
-        "date" => "2024-01-15"
+        "date" => "2024-01-15",
     ],
-   
+
     [
         "title" => "Self-observation is the first step of inner unfolding",
         "image" => "./assets/images/recent-post-2.jpg",
@@ -34,7 +34,7 @@ $posts = [
         "author" => "Marcus",
         "date" => "2024-02-03",
     ],
-    
+
     [
         "title" => "How to play chess",
         "image" => "./assets/images/recent-post-3.jpg",
@@ -44,7 +44,7 @@ $posts = [
         "author" => "Nadia",
         "date" => "2024-02-20",
     ],
-    
+
     [
         "title" => "Simple Ways to Improve Your Daily Productivity and Stay Focused",
         "image" => "./assets/images/recent-post-4.jpg",
@@ -54,7 +54,7 @@ $posts = [
         "author" => "Elena",
         "date" => "2024-03-05",
     ],
-    
+
     [
         "title" => "How Traveling Can Change the Way You See the World",
         "image" => "./assets/images/recent-post-3.jpg",
@@ -64,7 +64,7 @@ $posts = [
         "author" => "Tomas",
         "date" => "2024-03-22",
     ],
-    
+
     [
         "title" => "The Benefits of Reading Books and Learning Something New",
         "image" => "./assets/images/recent-post-3.jpg",
@@ -74,7 +74,7 @@ $posts = [
         "author" => "Nadia",
         "date" => "2024-04-10",
     ],
-    
+
     [
         "title" => "How to Build Better Habits and Make Positive Changes",
         "image" => "./assets/images/recent-post-3.jpg",
@@ -84,7 +84,7 @@ $posts = [
         "author" => "Marcus",
         "date" => "2024-04-28",
     ],
-    
+
     [
         "title" => "Interesting Facts About Nature That Everyone Should Know",
         "image" => "./assets/images/recent-post-3.jpg",
@@ -94,7 +94,7 @@ $posts = [
         "author" => "Tomas",
         "date" => "2024-05-14",
     ],
-    
+
     [
         "title" => "Why Learning a New Language Can Be Fun and Useful",
         "image" => "./assets/images/recent-post-3.jpg",

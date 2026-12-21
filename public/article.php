@@ -1,32 +1,32 @@
-<?php 
-	declare(strict_types=1);
-	require_once __DIR__ . '/../src/init.php';
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../src/init.php';
 
-	// validate id
-	$article_id = validate_id(INPUT_GET, 'id');
+// validate id
+$article_id = validate_id(INPUT_GET, 'id');
 
-	$article = null;
+$article = null;
 
-	if ($article_id) {
-		$article = Article::findById($pdo, $article_id);
-	}
+if ($article_id) {
+    $article = Article::findById($pdo, $article_id);
+}
 
-	// missing or invalid current_id - redirect it
-	// id is not valid number or wasn't found in the database
-	if ( ! $article) {
-		render_not_found();
-	}
+// missing or invalid current_id - redirect it
+// id is not valid number or wasn't found in the database
+if (! $article) {
+    render_not_found();
+}
 
-	require_once VIEWS_PATH . "/header.php";
+require_once VIEWS_PATH . "/header.php";
 ?>
 
-<main data-article-id="<?= (int)$article->id ?>">
+<main data-article-id="<?= (int) $article->id ?>">
 	<div class="container">
 		<section class="section article-single">
 
-			<?php if ( can_edit() ): ?>
+			<?php if (can_edit()): ?>
 				<div class="article-admin-actions">
-					<a href="<?= e(url('edit-post.php?id=' . (int) $article->id )) ?>"
+					<a href="<?= e(url('edit-post.php?id=' . (int) $article->id)) ?>"
 					   class="btn btn-primary">
 						<ion-icon name="create-outline" aria-hidden="true"></ion-icon>
 						<span class="span">Edit article</span>
@@ -39,7 +39,7 @@
 						<input 
 							type="hidden" 
 							name="article_id"
-						    value="<?= (int)$article->id ?>"
+						    value="<?= (int) $article->id ?>"
 						>
 						<input 
 							type="hidden" 
@@ -110,20 +110,20 @@
 			<h2 class="headline headline-2 section-title">Comments</h2>
 
 			<ul class="comment-list" id="comment-list">
-				<?php 
-					$comment_stmt = $pdo->prepare("
+				<?php
+                    $comment_stmt = $pdo->prepare("
 						SELECT * 
 						FROM comments 
 						WHERE article_id = :article_id 
 						ORDER BY created_at DESC
 					");
 
-					$comment_stmt->execute([':article_id' => $article_id]);
-					
-					$comments = $comment_stmt->fetchAll();
+$comment_stmt->execute([':article_id' => $article_id]);
 
-					if (empty($comments)): 					
-				?>
+$comments = $comment_stmt->fetchAll();
+
+if (empty($comments)):
+    ?>
 					<li class="no-comments card">
 						<p class="card-text">No comments yet. Be the first to share your thoughts!</p>
 					</li>
@@ -131,9 +131,9 @@
 
 					<?php foreach ($comments as $comment): ?>
 						<?=	render_comment(
-							$comment, 
-							(int) $article->id, 
-							can_edit_comment( (int) $comment['comment_id'])
+						    $comment,
+						    (int) $article->id,
+						    can_edit_comment((int) $comment['comment_id']),
 						) ?>
 					<?php endforeach; ?>
 				<?php endif; ?>
@@ -143,12 +143,12 @@
 				  method="post" 
 				  id="comment-form" 
 				  class="comment-form card" 	
-				  data-article-id="<?= (int)$article->id ?>"
+				  data-article-id="<?= (int) $article->id ?>"
 				  data-csrf="<?= e($_SESSION['csrf_token']) ?>"
 				  data-edit-url="<?= e(url('api/edit-comment.php')) ?>"
 				  >
 				<input type="hidden" name="article_id" 
-					   value="<?= (int)$article->id ?>">
+					   value="<?= (int) $article->id ?>">
 
 				<input type="hidden" name="csrf_token" 
 				       value="<?= e($_SESSION["csrf_token"]) ?>">
@@ -179,12 +179,12 @@
 	</div> <!-- end of container -->
 </main>
 
-<?php 
-	// fetch categories for footer
-	$tags_stmt = $pdo->query("SELECT name FROM tags ORDER BY name ASC");
-	$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
+<?php
+    // fetch categories for footer
+    $tags_stmt = $pdo->query("SELECT name FROM tags ORDER BY name ASC");
+$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
 
-	require_once VIEWS_PATH . "/footer.php"; 
+require_once VIEWS_PATH . "/footer.php";
 ?>
 
 

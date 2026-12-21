@@ -1,83 +1,79 @@
-<?php 
-	declare(strict_types=1);
+<?php
+declare(strict_types=1);
 
-	use function Tamtamchik\SimpleFlash\flash;
-	
-	require_once __DIR__ . '/../src/init.php';
+use function Tamtamchik\SimpleFlash\flash;
 
-
+require_once __DIR__ . '/../src/init.php';
 
 
-	// 1. Check admin rights first
-	if ( ! can_edit() ) 
-	{
-		header('Location: ' . url('index.php'));
-		exit;
-	}
 
-	// 2. generate csrf token 32 characters - in init.php
 
-	// 3. fetch valid tags first - validation and rendering checkboxes
-	$stmt = $pdo->query('
+// 1. Check admin rights first
+if (! can_edit()) {
+    header('Location: ' . url('index.php'));
+    exit;
+}
+
+// 2. generate csrf token 32 characters - in init.php
+
+// 3. fetch valid tags first - validation and rendering checkboxes
+$stmt = $pdo->query('
 			SELECT id, name 
 			FROM tags
 			ORDER BY name ASC
 		');
-	$tags = $stmt->fetchAll();
+$tags = $stmt->fetchAll();
 
-	// filter valid tags 
-	$valid_tags_ids = array_map('intval', array_column($tags, 'id'));
-	
-	// default values
-	$errors = [];
-	$title = '';
-	$badge = '';
-	$author = DEFAULT_AUTHOR;
-	$image = DEFAULT_POST_IMAGE;
-	$full_text = '';
-	$selected_tags = [];
+// filter valid tags
+$valid_tags_ids = array_map('intval', array_column($tags, 'id'));
 
-	// 4. process POST submission
+// default values
+$errors = [];
+$title = '';
+$badge = '';
+$author = DEFAULT_AUTHOR;
+$image = DEFAULT_POST_IMAGE;
+$full_text = '';
+$selected_tags = [];
 
-	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// 4. process POST submission
 
-		
-		verify_csrf_token();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-		['data' => $data, 'errors' => $errors] = 
-			validate_article_input($_POST, $valid_tags_ids);
 
-		$title         = $data['title'];
-        $badge         = $data['badge'];
-        $author        = $data['author'];
-        $image         = $data['image'];
-        $full_text     = $data['full_text'];
-        $selected_tags = $data['tags'];
+    verify_csrf_token();
 
-		if (empty($errors))
-		{
-			try {
-				$new_article_id = Article::create($pdo, $data, $selected_tags);
+    ['data' => $data, 'errors' => $errors]
+        = validate_article_input($_POST, $valid_tags_ids);
 
-				// Redirect to the newly published article (Post -> Redirect -> Get)
-				flash()->success('Article published successfully');
-				header( 'Location: ' . url('article.php?id=' . (int) $new_article_id) );
-				exit;
-			}
+    $title         = $data['title'];
+    $badge         = $data['badge'];
+    $author        = $data['author'];
+    $image         = $data['image'];
+    $full_text     = $data['full_text'];
+    $selected_tags = $data['tags'];
 
-			catch ( Throwable $e ){
-				error_log(sprintf(
-					'Create post error: %s in %s:%d',
-					$e->getMessage(),
-					$e->getFile(),
-					$e->getLine()
-				));
-				$errors[] = 'Could not save article. Please try again.';
-			}
-		}	
-	}
+    if (empty($errors)) {
+        try {
+            $new_article_id = Article::create($pdo, $data, $selected_tags);
 
-require_once VIEWS_PATH . '/header.php'; 
+            // Redirect to the newly published article (Post -> Redirect -> Get)
+            flash()->success('Article published successfully');
+            header('Location: ' . url('article.php?id=' . (int) $new_article_id));
+            exit;
+        } catch (Throwable $e) {
+            error_log(sprintf(
+                'Create post error: %s in %s:%d',
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine(),
+            ));
+            $errors[] = 'Could not save article. Please try again.';
+        }
+    }
+}
+
+require_once VIEWS_PATH . '/header.php';
 ?>
 
 <main>
@@ -87,7 +83,7 @@ require_once VIEWS_PATH . '/header.php';
 				<span class="span">Create new post</span>
 			</h1>
 
-			<?php if ( ! empty($errors)):  ?>
+			<?php if (! empty($errors)):  ?>
 				<div class="form-errors card" role="alert">
 					<ul class="form-errors-list">
 						<?php foreach ($errors as $error): ?>
@@ -142,14 +138,17 @@ require_once VIEWS_PATH . '/header.php';
 							<?php foreach ($tags as $tag): ?>
 								<label class="tag-checkbox" >
 									<input type="checkbox" 
-									       value="<?= (int)$tag['id'] ?>"
+									       value="<?= (int) $tag['id'] ?>"
 									       name="tags[]" 
-									       <?= 
-										       in_array(
-										       	(int)$tag['id'], $selected_tags, true) 
-										       	? 'checked' 
-										       	: '' 
-									       	?>
+									       <?=
+                                               in_array(
+                                                   (int) $tag['id'],
+                                                   $selected_tags,
+                                                   true,
+                                               )
+                                                   ? 'checked'
+                                                   : ''
+							    ?>
 									       >
 									       
 									<span> <?= e($tag['name']) ?> </span>
@@ -184,11 +183,11 @@ require_once VIEWS_PATH . '/header.php';
 	</div>
 </main>
 
-<?php 
+<?php
 // fetch categories for footer
-	$tags_array = array_column($tags, 'name');
-	
-	require_once VIEWS_PATH . '/footer.php'; 
+    $tags_array = array_column($tags, 'name');
+
+require_once VIEWS_PATH . '/footer.php';
 ?>
 
 

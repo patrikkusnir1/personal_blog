@@ -1,7 +1,8 @@
-<?php 
+<?php
+
 declare(strict_types=1);
 
-class Article 
+class Article
 {
     public int $id;
     public string $longer_text;
@@ -18,7 +19,7 @@ class Article
 
     public function __construct(int $id, string $longer_text, string $title, ?string $image, ?string $badge, array $tags, int $word_count, ?string $author, string $date, int $comment_count)
     {
-        $this->id            = $id; 
+        $this->id            = $id;
         $this->longer_text   = $longer_text;
         $this->title         = $title;
         $this->image         = $image;
@@ -32,19 +33,22 @@ class Article
         $this->comment_count = $comment_count;
     }
 
-    public function getReadTime():string {
+    public function getReadTime(): string
+    {
         return $this->read_time;
     }
 
-    public function getExcerpt():string {
+    public function getExcerpt(): string
+    {
         return $this->excerpt;
     }
 
-    public function getWordCount():int {
+    public function getWordCount(): int
+    {
         return $this->word_count;
     }
 
-    public function setWordCount(int $count): void 
+    public function setWordCount(int $count): void
     {
         if ($count < 0) {
             throw new InvalidArgumentException("Word count cannot be negative");
@@ -53,90 +57,88 @@ class Article
     }
 
     private const DEFAULT_EXCERPT_LIMIT  = 50;
-    public function makeExcerpt(int $limit = self::DEFAULT_EXCERPT_LIMIT): string 
+    public function makeExcerpt(int $limit = self::DEFAULT_EXCERPT_LIMIT): string
     {
-    // Case 1: text is already short enough - return it untouched
-        if ( mb_strlen($this->longer_text) <= $limit ) {
+        // Case 1: text is already short enough - return it untouched
+        if (mb_strlen($this->longer_text) <= $limit) {
             return $this->longer_text;
         }
 
         // Case 2 and 3: here the text is too long
 
         // find a space within $limit
-        $slice = mb_substr( $this->longer_text, 0, $limit);
-        $space_pos = strrpos( $slice, ' ');
+        $slice = mb_substr($this->longer_text, 0, $limit);
+        $space_pos = strrpos($slice, ' ');
 
 
         // Case 2: a space was found: cut cleanly at that space
-        if ( $space_pos !== false ) {
-            return mb_substr( $this->longer_text, 0, $space_pos). '...';
+        if ($space_pos !== false) {
+            return mb_substr($this->longer_text, 0, $space_pos) . '...';
         }
 
         // Case 3: a space wasn't found, cut at limit with ...
         return $slice . '...';
     }
 
-    public function readtimeCount(): string 
+    public function readtimeCount(): string
     {
         $minutes = max(1, (int) ceil($this->word_count / WORDS_PER_MINUTE));
         return $minutes . ($minutes === 1 ? ' min' : ' mins');
     }
 
-    public function postHasCategory( ?string $category = '' ): bool
+    public function postHasCategory(?string $category = ''): bool
     {
-    // check if post has category and get the category
-    $current_category = $category ?? '';
+        // check if post has category and get the category
+        $current_category = $category ?? '';
 
-        if ($current_category === "")
-        {
+        if ($current_category === "") {
             return true;
         }
 
-        if ( in_array($current_category, $this->tags, true) ) 
-        {
+        if (in_array($current_category, $this->tags, true)) {
             return true;
         }
         return false;
     }
 
     // factory function
-    public static function fromDatabaseRow ( array $row ): self
+    public static function fromDatabaseRow(array $row): self
     {
-        $tags = !empty($row['tags_list']) 
-            ? explode(',', $row['tags_list']) 
+        $tags = !empty($row['tags_list'])
+            ? explode(',', $row['tags_list'])
             : [];
 
         return new self(
-            id:            (int) $row['id'],
-            longer_text:   (string) ($row['full_text'] ?? ''),
-            title:         (string) $row["title"],
-            image:         $row["image"] ?? null,
-            badge:         $row["badge"] ?? null,
-            tags:          $tags,
-            word_count:    (int) ($row["word_count"] ?? 0),
-            author:        $row["author"] ?? null,
-            date:          (string) $row["published_at"],
-            comment_count: (int) ($row['comment_count'] ?? 0)
+            id: (int) $row['id'],
+            longer_text: (string) ($row['full_text'] ?? ''),
+            title: (string) $row["title"],
+            image: $row["image"] ?? null,
+            badge: $row["badge"] ?? null,
+            tags: $tags,
+            word_count: (int) ($row["word_count"] ?? 0),
+            author: $row["author"] ?? null,
+            date: (string) $row["published_at"],
+            comment_count: (int) ($row['comment_count'] ?? 0),
         );
     }
 
-    public static function buildCategoryUrl(string $tag): string 
+    public static function buildCategoryUrl(string $tag): string
     {
         return http_build_query(["category" => $tag]);
     }
 
-    public function renderTagLinks(): string 
+    public function renderTagLinks(): string
     {
         $html = '';
-        foreach ($this->tags as $tag) { 
-            $href = e(url('?' . self::buildCategoryUrl($tag) . '#recent'));       
+        foreach ($this->tags as $tag) {
+            $href = e(url('?' . self::buildCategoryUrl($tag) . '#recent'));
             $html .= '<a href="' . $href . 'class="span hover-2">' . e($tag) . '</a>';
         }
 
         return $html;
     }
 
-    public static function findById(PDO $pdo, int $id): ?self 
+    public static function findById(PDO $pdo, int $id): ?self
     {
         $stmt = $pdo->prepare("
             SELECT 
@@ -155,20 +157,19 @@ class Article
         $row = $stmt->fetch();
 
         if (!$row) {
-            return null; 
+            return null;
         }
 
-        return self::fromDatabaseRow($row); 
+        return self::fromDatabaseRow($row);
     }
 
     public static function update(PDO $pdo, int $id, array $data, array $tagIds): void
     {
-        try 
-        {
+        try {
             $pdo->beginTransaction();
 
-                // update the main article row
-                $stmt = $pdo->prepare('
+            // update the main article row
+            $stmt = $pdo->prepare('
                     UPDATE articles 
                     SET title      = :title,
                         full_text  = :full_text,
@@ -179,37 +180,34 @@ class Article
                     WHERE id = :id
                 ');
 
-                $stmt->execute([
-                    ':title'      => $data['title'], 
-                    ':full_text'  => $data['full_text'],
-                    ':image'      => $data['image'] !== '' 
-                                     ? $data['image'] 
-                                     : DEFAULT_POST_IMAGE, 
-                    ':badge'      => $data['badge'], 
-                    ':word_count' => str_word_count($data['full_text']),
-                    ':author'     => $data['author'] !== '' 
-                                     ? $data['author'] 
-                                     : DEFAULT_AUTHOR,
-                    ':id'         => $id,
-                ]);
+            $stmt->execute([
+                ':title'      => $data['title'],
+                ':full_text'  => $data['full_text'],
+                ':image'      => $data['image'] !== ''
+                                 ? $data['image']
+                                 : DEFAULT_POST_IMAGE,
+                ':badge'      => $data['badge'],
+                ':word_count' => str_word_count($data['full_text']),
+                ':author'     => $data['author'] !== ''
+                                 ? $data['author']
+                                 : DEFAULT_AUTHOR,
+                ':id'         => $id,
+            ]);
 
-                // synchronize tags
+            // synchronize tags
 
-                self::syncTags($pdo, $id, $tagIds);
+            self::syncTags($pdo, $id, $tagIds);
 
-                $pdo->commit();
-        }
-            catch( Throwable $e ) 
-            {
-                if ( $pdo->inTransaction() )
-                {
-                    $pdo->rollBack();
-                }
-                throw $e;
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
             }
+            throw $e;
+        }
     }
 
-    public static function delete(PDO $pdo, int $id): bool 
+    public static function delete(PDO $pdo, int $id): bool
     {
         try {
             $pdo->beginTransaction();
@@ -228,43 +226,42 @@ class Article
             $pdo->commit();
 
             return $deleted;
-        }
-        catch( Throwable $e ) {
-            if ( $pdo->inTransaction() )
-            {
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             throw $e;
         }
     }
 
-    private static function syncTags(PDO $pdo, int $articleId, array $tagIds): void 
+    private static function syncTags(PDO $pdo, int $articleId, array $tagIds): void
     {
         // Clear old tag links in pivot table
-            $delete = $pdo->prepare('
+        $delete = $pdo->prepare('
                             DELETE FROM article_tag
                             WHERE article_id = :article_id
                             ');
-            $delete->execute([ ':article_id' => $articleId ]);
+        $delete->execute([ ':article_id' => $articleId ]);
 
-            // Reinsert currently checked tags
-            if ( empty($tagIds) ) return;
- 
-            $insert = $pdo->prepare('
+        // Reinsert currently checked tags
+        if (empty($tagIds)) {
+            return;
+        }
+
+        $insert = $pdo->prepare('
                 INSERT INTO article_tag (article_id, tag_id)
                 VALUES (:article_id, :tag_id)
                 ');
 
-            foreach( $tagIds as $tagId )
-            {
-                $insert->execute([
-                    ':article_id' => $articleId,
-                    ':tag_id'     => $tagId,
-                ]);
-            }
+        foreach ($tagIds as $tagId) {
+            $insert->execute([
+                ':article_id' => $articleId,
+                ':tag_id'     => $tagId,
+            ]);
+        }
     }
 
-    public static function create(PDO $pdo, array $data, array $tagIds ): int
+    public static function create(PDO $pdo, array $data, array $tagIds): int
     {
         try {
             $pdo->beginTransaction();
@@ -276,34 +273,32 @@ class Article
                     :published_at ) 
                 ');
 
-                $stmt->execute([       
-                     ':full_text'    => $data['full_text'],
-                     ':title'        => $data['title'], 
-                     ':image'        => $data['image'] !== '' 
-                                            ? $data['image']
-                                            : DEFAULT_POST_IMAGE,
-                     ':badge'        => $data['badge'],
-                     ':author'       => $data['author'] !== '' 
-                                            ? $data['author'] 
-                                            : DEFAULT_AUTHOR,
-                     ':word_count'   => str_word_count($data['full_text']),
-                     ':published_at' => date('Y-m-d')
-                ]);
+            $stmt->execute([
+                ':full_text'    => $data['full_text'],
+                ':title'        => $data['title'],
+                ':image'        => $data['image'] !== ''
+                                       ? $data['image']
+                                       : DEFAULT_POST_IMAGE,
+                ':badge'        => $data['badge'],
+                ':author'       => $data['author'] !== ''
+                                       ? $data['author']
+                                       : DEFAULT_AUTHOR,
+                ':word_count'   => str_word_count($data['full_text']),
+                ':published_at' => date('Y-m-d'),
+            ]);
 
-                $newArticleId = (int) $pdo->lastInsertId();
+            $newArticleId = (int) $pdo->lastInsertId();
 
-                self::syncTags($pdo, $newArticleId, $tagIds);
+            self::syncTags($pdo, $newArticleId, $tagIds);
 
-                $pdo->commit();
+            $pdo->commit();
 
-                return $newArticleId;
+            return $newArticleId;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
             }
-
-            catch (Throwable $e){
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                throw $e;
-            }
+            throw $e;
         }
     }
+}

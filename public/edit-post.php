@@ -1,103 +1,95 @@
 <?php
-	declare(strict_types=1);
+declare(strict_types=1);
 
-	use function Tamtamchik\SimpleFlash\flash;
-	
-	require_once __DIR__ . '/../src/init.php';
+use function Tamtamchik\SimpleFlash\flash;
 
-	// 1. Check admin rights
-	if ( ! can_edit() )
-	{
-		header('Location: ' . url('index.php'));
-		exit;
-	}
-	// 2. generate CSRF token - in init.php
+require_once __DIR__ . '/../src/init.php';
 
-	// 3. validate article ID and load existing post
-	$article_id = validate_id(INPUT_GET, 'id');
+// 1. Check admin rights
+if (! can_edit()) {
+    header('Location: ' . url('index.php'));
+    exit;
+}
+// 2. generate CSRF token - in init.php
 
-	if ( ! $article_id )
-	{
-		header('Location: ' . url('index.php'));
-		exit;
-	}
+// 3. validate article ID and load existing post
+$article_id = validate_id(INPUT_GET, 'id');
 
-	$article = Article::findById($pdo, $article_id);
+if (! $article_id) {
+    header('Location: ' . url('index.php'));
+    exit;
+}
 
-	if ( ! $article )
-	{
-		render_not_found();
-	}
+$article = Article::findById($pdo, $article_id);
 
-	// 4. Fetch all tags and map existing article tag names to tag IDs
-	$stmt = $pdo->query('
+if (! $article) {
+    render_not_found();
+}
+
+// 4. Fetch all tags and map existing article tag names to tag IDs
+$stmt = $pdo->query('
 		SELECT id, name 
 		FROM tags
 		ORDER BY name ASC
 		');
 
-	$tags = $stmt->fetchAll();
-	$valid_tags_id = array_map('intval', array_column($tags, 'id'));
-	
-	$selected_tags = [];
-	foreach ($tags as $tag) 
-	{
-		if (in_array( $tag['name'], $article->tags, true ))
-		{
-			$selected_tags[] = (int) $tag['id'];
-		}
-	}
+$tags = $stmt->fetchAll();
+$valid_tags_id = array_map('intval', array_column($tags, 'id'));
 
-	// 5. Initialize form variables from the existing article
-	$errors    = []; 
-	$title     = $article->title;
-	$badge     = $article->badge ?? '';
-	$author    = $article->author ?? '';
-	$image     = $article->image ?? '';
-	$full_text = $article->longer_text;
+$selected_tags = [];
+foreach ($tags as $tag) {
+    if (in_array($tag['name'], $article->tags, true)) {
+        $selected_tags[] = (int) $tag['id'];
+    }
+}
 
-	// update the article and sync article_tag on POST
+// 5. Initialize form variables from the existing article
+$errors    = [];
+$title     = $article->title;
+$badge     = $article->badge ?? '';
+$author    = $article->author ?? '';
+$image     = $article->image ?? '';
+$full_text = $article->longer_text;
 
-	if ( $_SERVER['REQUEST_METHOD'] === 'POST')
-	{
-		// verify csrf token
-		verify_csrf_token();
-		
-		['data' => $data, 'errors' => $errors] = 
-			validate_article_input($_POST, $valid_tags_id);
+// update the article and sync article_tag on POST
 
-		$title         = $data['title'];
-        $badge         = $data['badge'];
-        $author        = $data['author'];
-        $image         = $data['image'];
-        $full_text     = $data['full_text'];
-        $selected_tags = $data['tags'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // verify csrf token
+    verify_csrf_token();
 
-		if ( empty($errors) )
-		{
-			try {
-				Article::update($pdo, $article_id, $data, $selected_tags);
+    ['data' => $data, 'errors' => $errors]
+        = validate_article_input($_POST, $valid_tags_id);
 
-				flash()->success('Successfully edited article');
-				header('Location: ' . url('article.php?id='.$article_id));
-				exit;
-			}
-			catch( Throwable $e ) {
-				error_log(sprintf(
-						'Edit post error: %s in %s:%d',
-						$e->getMessage(),
-						$e->getFile(),
-						$e->getLine()
-				));
-				$errors[] = 'Could not update article. Please try again.';				
-			}
-		}
-	}
-		
+    $title         = $data['title'];
+    $badge         = $data['badge'];
+    $author        = $data['author'];
+    $image         = $data['image'];
+    $full_text     = $data['full_text'];
+    $selected_tags = $data['tags'];
 
-	// HTML markup
-	
-	require_once VIEWS_PATH . '/header.php';
+    if (empty($errors)) {
+        try {
+            Article::update($pdo, $article_id, $data, $selected_tags);
+
+            flash()->success('Successfully edited article');
+            header('Location: ' . url('article.php?id=' . $article_id));
+            exit;
+        } catch (Throwable $e) {
+            error_log(sprintf(
+                'Edit post error: %s in %s:%d',
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine(),
+            ));
+            $errors[] = 'Could not update article. Please try again.';
+        }
+    }
+}
+
+
+// HTML markup
+
+require_once VIEWS_PATH . '/header.php';
 ?>
 
 
@@ -108,7 +100,7 @@
 				<span class="span">Edit post</span>
 			</h1>
 
-			<?php if ( ! empty($errors)):  ?>
+			<?php if (! empty($errors)):  ?>
 				<div class="form-errors card" role="alert">
 					<ul class="form-errors-list">
 						<?php foreach ($errors as $error): ?>
@@ -183,7 +175,7 @@
 
 				<div class="form-footer">
 
-						<a href="<?= e(url('article.php?id=' . (int) $article->id )) ?>"
+						<a href="<?= e(url('article.php?id=' . (int) $article->id)) ?>"
 						   class="cancel-comment">
 						   Cancel
 						</a>
@@ -198,9 +190,9 @@
 	</div>
 </main>
 
-<?php 
-	// fetch categories for footer
-	$tags_array = array_column($tags, 'name');
+<?php
+    // fetch categories for footer
+    $tags_array = array_column($tags, 'name');
 
-	require_once VIEWS_PATH  . '/footer.php'; 
+require_once VIEWS_PATH . '/footer.php';
 ?>

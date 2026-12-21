@@ -1,33 +1,30 @@
-<?php 
-	declare(strict_types=1);
+<?php
 
-	// define paths
-	define('ROOT_PATH', dirname(__DIR__));
-	define('VIEWS_PATH', ROOT_PATH . '/views');
+declare(strict_types=1);
 
-	if (session_status() === PHP_SESSION_NONE)
-	{
-		session_start();
-	} 
+// define paths
+define('ROOT_PATH', dirname(__DIR__));
+define('VIEWS_PATH', ROOT_PATH . '/views');
 
-	require_once ROOT_PATH . '/vendor/autoload.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-	// Autoload project classes from src/
-	spl_autoload_register( function (string $class ): void 
-	{
-		$file = ROOT_PATH . '/src/' . $class . '.php';
-		if (file_exists($file))
-		{
-			require_once $file;
-		}
-	});
+require_once ROOT_PATH . '/vendor/autoload.php';
 
-	$config = require ROOT_PATH . '/config/config.php'; 
-	require_once ROOT_PATH . '/src/functions.php';
-	require_once ROOT_PATH . '/config/db.php';
+// Autoload project classes from src/
+spl_autoload_register(function (string $class): void {
+    $file = ROOT_PATH . '/src/' . $class . '.php';
+    if (file_exists($file)) {
+        require_once $file;
+    }
+});
 
-	// Generate random csfr token
-	if (empty($_SESSION['csrf_token'])) {
-		$_SESSION['csrf_token'] = bin2hex(random_bytes(CSRF_TOKEN_BYTES));
-	}
+$config = require ROOT_PATH . '/config/config.php';
+require_once ROOT_PATH . '/src/functions.php';
+require_once ROOT_PATH . '/config/db.php';
 
+// Generate random csfr token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(CSRF_TOKEN_BYTES));
+}

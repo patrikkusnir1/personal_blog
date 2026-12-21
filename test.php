@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 
 require 'includes/db.php';
 
