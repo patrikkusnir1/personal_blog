@@ -2,3 +2,7 @@
 /config/config.php
 /test.php
 /post.php
+
+# PHP CS Fixer configuration
+/.php-cs-fixer.cache
+/.php-cs-fixer.php
