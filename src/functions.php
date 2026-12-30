@@ -1,15 +1,6 @@
 <?php
 declare(strict_types=1);
 
-
-function pick_image(array $images, int $index): string
-{
-    $image_index = $index % count($images);
-    $image_path = $images[$image_index];
-
-    return $image_path;
-}
-
 function render_arrow_link($category, $page, $ariaLabel, $iconName)
 {
 
@@ -148,20 +139,9 @@ function can_edit(): bool
     return !empty($_SESSION['is_admin']);
 }
 
-function can_edit_comment(int $comment_id): bool
-{
-    $editable = $_SESSION['editable_comments'] ?? [];
-
-    if (! is_array($editable)) {
-        return false;
-    }
-
-    return in_array($comment_id, array_map('intval', $editable), true);
-}
-
 function render_not_found(
     string $message = 'Article not found',
-    string $redirect = 'index.php',
+    string $redirect = BASE_URL . '/',
     int $delay = NOT_FOUND_REDIRECT_SEC,
 ): never {
     http_response_code(404);
@@ -191,134 +171,12 @@ function render_not_found(
         exit;
 }
 
-function validate_id(int $input_type, string $key): ?int
-{
-    $options = ["options"
-                    => [ "min_range" => MIN_ENTITY_ID ],
-    ];
-
-    $id = filter_input($input_type, $key, FILTER_VALIDATE_INT, $options);
-    return is_int($id) ? $id : null;
-}
-
-function validate_article_input(array $input, array $valid_tag_ids): array
-{
-    $data = [
-        'title'     => is_string($input['title'] ?? '') ? trim($input['title']) : '',
-        'badge'     => is_string($input['badge'] ?? '') ? trim($input['badge']) : '',
-        'author'    => is_string($input['author'] ?? '') ? trim($input['author']) : '',
-        'image'     => is_string($input['image'] ?? '') ? trim($input['image']) : '',
-        'full_text' => is_string($input['full_text'] ?? '') ? trim($input['full_text']) : '',
-    ];
-
-    $raw_tags = is_array($input['tags'] ?? null) ? $input['tags'] : [];
-
-    $data['tags'] = array_values(array_intersect(
-        array_map('intval', $raw_tags),
-        $valid_tag_ids,
-    ));
-
-    $errors = [];
-
-    if ($data['title'] === '') {
-        $errors[] = 'Article title is required';
-    }
-
-    if ($data['full_text'] === '') {
-        $errors[] = 'Content is required';
-    } elseif (strlen($data['full_text']) > MAX_CONTENT_BYTES) {
-        $errors[] = 'Content is too long.';
-    }
-
-    $fields = [
-        'Title'      => $data['title'],
-        'Badge'      => $data['badge'],
-        'Author'     => $data['author'],
-        'Image path' => $data['image'],
-    ];
-
-
-    foreach ($fields as $label => $value) {
-        if (mb_strlen($value) > MAX_FIELD_LENGTH) {
-            $errors[] = "$label must be " . MAX_FIELD_LENGTH . " characters or fewer";
-        }
-    }
-
-    return [
-        'data'   => $data,
-        'errors' => $errors,
-    ];
-}
-
-function validate_comment_input(
-    array $input,
-    bool $require_author_name = true,
-): array {
-    // Normalize input
-    $data = [
-        'author_name'  => is_string($input['author_name'] ?? '')
-                          ? trim($input['author_name'])
-                          : '',
-
-        'comment_text' => is_string($input['comment_text'] ?? '')
-                          ? trim($input['comment_text'])
-                          : '',
-    ];
-
-    $errors = [];
-
-    // Validate author name, only when adding comment
-    if ($require_author_name) {
-        if ($data['author_name'] === '') {
-            $errors[] = 'Author name is required';
-        } elseif (mb_strlen($data['author_name']) > MAX_AUTHOR_NAME_LENGTH) {
-            $errors[] = 'Author name is too long (max ' . MAX_AUTHOR_NAME_LENGTH . ' characters).';
-        }
-    }
-
-    // validate comment text
-    if ($data['comment_text'] === '') {
-        $errors[] = 'Comment text is required';
-    } elseif (mb_strlen($data['comment_text']) > MAX_COMMENT_LENGTH) {
-        $errors[] = 'Your comment is too long (max ' . MAX_COMMENT_LENGTH . ' characters).';
-    }
-
-    return [
-        'data'   => $data,
-        'errors' => $errors,
-    ];
-}
-
-function csrf_token_is_valid(): bool
-{
-    return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-        && is_string($_POST['csrf_token'])
-        && is_string($_SESSION['csrf_token'])
-        && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
-}
-
-function verify_csrf_token(): void
-{
-    if (!csrf_token_is_valid()) {
-        http_response_code(403);
-        exit('Invalid CSRF token');
-    }
-}
-
-function json_response(int $status, array $payload): never
-{
-    http_response_code($status);
-    header("Content-Type: application/json; charset=utf-8");
-    echo json_encode($payload);
-    exit;
-}
-
 function render_comment(array $comment, int $article_id, bool $is_editable): string
 {
     ob_start();
     ?>
         <li>
-            <div class="card comment-card" 
+            <div class="card comment-card"
                  data-comment-id="<?= (int) $comment["comment_id"] ?>">
                 <p class="card-text">
                     <?= e($comment['comment_text']) ?>
@@ -331,7 +189,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
 
                         <form action="<?= e(url('api/delete-comment.php')) ?>" method="POST"
                               class="delete-comment-form"
-                              > 
+                              >
                             <input type="hidden" name="comment_id"
                                    value="<?= (int) $comment['comment_id'] ?>">
 
@@ -339,7 +197,7 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
                                    value="<?= (int) $article_id ?>">
 
                             <input type="hidden" name="csrf_token"
-                                   value="<?= e($_SESSION['csrf_token']) ?>">
+                                   value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
 
                             <button type="submit" class="delete-comment"
                                     aria-label="Delete comment"
@@ -349,18 +207,18 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
                         </form>
                     </div>
                 <?php endif; ?>
-                                
+
                 <div class="profile-card">
                     <div>
                         <p class="card-title">
                             <?= e($comment['author_name']) ?>
                         </p>
 
-                        <time class="card-date" 
+                        <time class="card-date"
                               datetime="<?= e($comment['created_at']) ?>">
-                             <?= date(DATE_FORMAT_DATETIME,
-                                 strtotime($comment['created_at']))
-    ?>
+                        <!-- create date object from my database value and format it-->
+                             <?= (new DateTimeImmutable($comment['created_at'])->format(DATE_FORMAT_DATETIME))
+                             ?>
                         </time>
                     </div>
                 </div>
@@ -369,19 +227,3 @@ function render_comment(array $comment, int $article_id, bool $is_editable): str
         <?php return (string) ob_get_clean();
 }
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-
-function url(string $path = '', string $base = BASE_URL): string
-{
-    $url = rtrim($base, '/') . '/' . ltrim($path, '/');
-    return filter_var($url, FILTER_SANITIZE_URL);
-}
-
-function asset(string $path, string $base = BASE_URL . '/assets/'): string
-{
-    $url = rtrim($base, '/') . '/' . ltrim($path, '/');
-    return filter_var($url, FILTER_SANITIZE_URL);
-}

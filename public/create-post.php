@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Redirect to the newly published article (Post -> Redirect -> Get)
             flash()->success('Article published successfully');
-            header('Location: ' . url('article.php?id=' . (int) $new_article_id));
+            header('Location: ' . url('article/' . (int) $new_article_id));
             exit;
         } catch (Throwable $e) {
             error_log(sprintf(

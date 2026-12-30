@@ -1,25 +1,3 @@
-<?php
-declare(strict_types=1);
-require_once __DIR__ . '/../src/init.php';
-
-// validate id
-$article_id = validate_id(INPUT_GET, 'id');
-
-$article = null;
-
-if ($article_id) {
-    $article = Article::findById($pdo, $article_id);
-}
-
-// missing or invalid current_id - redirect it
-// id is not valid number or wasn't found in the database
-if (! $article) {
-    render_not_found();
-}
-
-require_once VIEWS_PATH . "/header.php";
-?>
-
 <main data-article-id="<?= (int) $article->id ?>">
 	<div class="container">
 		<section class="section article-single">
@@ -62,6 +40,7 @@ require_once VIEWS_PATH . "/header.php";
 				</figure>
 			<?php endif; ?>
 
+			<!-- Display article information -->
 	        <div class="card-wrapper">
 	        	<?php if ($article->badge): ?>
 			        <div class="card-tag">
@@ -106,6 +85,8 @@ require_once VIEWS_PATH . "/header.php";
 	        	<?= nl2br(e($article->longer_text)) ?>
 	        </div>
 		</section>
+
+		<!-- display comments -->
 		<div class="comments-section" id="comments">
 			<h2 class="headline headline-2 section-title">Comments</h2>
 
@@ -118,12 +99,12 @@ require_once VIEWS_PATH . "/header.php";
 						ORDER BY created_at DESC
 					");
 
-$comment_stmt->execute([':article_id' => $article_id]);
+					$comment_stmt->execute([':article_id' => $article_id]);
 
-$comments = $comment_stmt->fetchAll();
+					$comments = $comment_stmt->fetchAll();
 
-if (empty($comments)):
-    ?>
+					if (empty($comments)):
+			    ?>
 					<li class="no-comments card">
 						<p class="card-text">No comments yet. Be the first to share your thoughts!</p>
 					</li>
@@ -139,6 +120,7 @@ if (empty($comments)):
 				<?php endif; ?>
 			</ul>
 
+			<!-- Display comment form  -->
 			<form action="<?= e(url('api/add-comment.php')) ?>" 
 				  method="post" 
 				  id="comment-form" 
@@ -182,9 +164,7 @@ if (empty($comments)):
 <?php
     // fetch categories for footer
     $tags_stmt = $pdo->query("SELECT name FROM tags ORDER BY name ASC");
-$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
-
-require_once VIEWS_PATH . "/footer.php";
+	$tags_array = $tags_stmt->fetchAll(PDO::FETCH_COLUMN);
 ?>
 
 

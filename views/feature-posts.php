@@ -41,7 +41,7 @@
                             </div>
                         </div>
                         <h3 class="headline headline-3">
-                            <a href="<?= url('article.php?id='.$article->id) ?>"  
+                            <a href="<?= url('article/'.$article->id) ?>"
                                class="card-title hover-2">
                                 <?= e($article->title) ?>
                             </a>
@@ -63,7 +63,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <a href="<?= url('article.php?id='.$article->id) ?>" 
+                            <a href="<?= url('article/'.$article->id) ?>"
                                class="card-btn"
                             >
                                 Read more

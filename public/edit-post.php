@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Article::update($pdo, $article_id, $data, $selected_tags);
 
             flash()->success('Successfully edited article');
-            header('Location: ' . url('article.php?id=' . $article_id));
+            header('Location: ' . url('article/' . $article_id));
             exit;
         } catch (Throwable $e) {
             error_log(sprintf(
@@ -175,7 +175,7 @@ require_once VIEWS_PATH . '/header.php';
 
 				<div class="form-footer">
 
-						<a href="<?= e(url('article.php?id=' . (int) $article->id)) ?>"
+						<a href="<?= e(url('article/' . (int) $article->id)) ?>"
 						   class="cancel-comment">
 						   Cancel
 						</a>

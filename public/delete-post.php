@@ -45,6 +45,6 @@ try {
     ));
 
     flash()->error('Could not delete article. Please try again.');
-    header('Location: ' . url('article.php?id=' . $article_id));
+    header('Location: ' . url('article/' . $article_id));
     exit;
 }

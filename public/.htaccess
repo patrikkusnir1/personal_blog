@@ -1,0 +1,13 @@
+# Blocks visitors from visiting browsing history
+Options -Indexes
+
+# Enable URL rewriting
+RewriteEngine On
+
+# Serve real files and folders directly (CSS, JS, images, /api/*.php)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Map clean URLs to my existing PHP scripts
+RewriteRule ^ index.php [QSA,L]
