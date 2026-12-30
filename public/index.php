@@ -46,8 +46,7 @@ if ($route === false) {
     $article_id = validate_id_value(segment(2));
 
     if ($article_id === null) {
-        render_not_found();
-        exit;
+        render_not_found('Article not found');
     }
 
     $article = Article::findById($pdo, $article_id);
@@ -73,28 +72,6 @@ if ($route === false) {
 
 }
     else {
-
     // 404 page
-
+    render_not_found();
 }
-?>
-
-
-
-
-
-
-
-
-
-
-
-
-
-// homepage
-
-
-
-?>
-
-

@@ -140,7 +140,7 @@ function can_edit(): bool
 }
 
 function render_not_found(
-    string $message = 'Article not found',
+    string $message = 'Page not found',
     string $redirect = BASE_URL . '/',
     int $delay = NOT_FOUND_REDIRECT_SEC,
 ): never {
@@ -155,7 +155,7 @@ function render_not_found(
         <title><?= e($message) ?></title>
         <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
     </head>
-    <body class="not-found-page" >
+    <body class="not-found-page">
         <div class="card not-found-card">
             <h1 class="headline headline-2 not-found-title">
                 <?= e($message) ?>
