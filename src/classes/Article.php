@@ -57,27 +57,28 @@ class Article
     }
 
     private const DEFAULT_EXCERPT_LIMIT  = 50;
+
     public function makeExcerpt(int $limit = self::DEFAULT_EXCERPT_LIMIT): string
     {
+        $text = trim($this->longer_text);
         // Case 1: text is already short enough - return it untouched
-        if (mb_strlen($this->longer_text) <= $limit) {
-            return $this->longer_text;
+        if (mb_strlen($text) <= $limit) {
+            return $text;
         }
 
         // Case 2 and 3: here the text is too long
 
         // find a space within $limit
-        $slice = mb_substr($this->longer_text, 0, $limit);
-        $space_pos = strrpos($slice, ' ');
-
+        $slice = mb_substr($text, 0, $limit);
+        $space_pos = mb_strrpos($slice, ' ');
 
         // Case 2: a space was found: cut cleanly at that space
         if ($space_pos !== false) {
-            return mb_substr($this->longer_text, 0, $space_pos) . '...';
+            $slice = mb_substr($text, 0, $space_pos);
         }
 
-        // Case 3: a space wasn't found, cut at limit with ...
-        return $slice . '...';
+        // Trim trailing whitespace/punctuation and append elipsis
+        return rtrim($slice, " \t\n\r\0\x0B,.") . '...';
     }
 
     public function readtimeCount(): string
@@ -122,9 +123,17 @@ class Article
         );
     }
 
-    public static function buildCategoryUrl(string $tag): string
+    public static function buildCategoryUrl(
+        string $category,
+        ?int $show = null,
+        ?int $page = null
+    ): string
     {
-        return http_build_query(["category" => $tag]);
+        return http_build_query([
+            'category' => $category,
+            'show'     => $show,
+            'page'     => $page
+        ]);
     }
 
     public function renderTagLinks(): string
@@ -132,7 +141,7 @@ class Article
         $html = '';
         foreach ($this->tags as $tag) {
             $href = e(url('?' . self::buildCategoryUrl($tag) . '#recent'));
-            $html .= '<a href="' . $href . 'class="span hover-2">' . e($tag) . '</a>';
+            $html .= '<a href="' . $href . '" class="span hover-2">' . e($tag) . '</a>';
         }
 
         return $html;
@@ -153,7 +162,7 @@ class Article
             GROUP BY articles.id   
         ");
 
-        $stmt->execute([":id" => $id]);
+        $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
 
         if (!$row) {
@@ -266,7 +275,7 @@ class Article
         try {
             $pdo->beginTransaction();
 
-            // INSERT INTO articles + lastInsertId()
+
             $stmt = $pdo->prepare('
                 INSERT INTO articles (full_text, title, image, badge, author, word_count, published_at)
                 VALUES(:full_text, :title, :image, :badge, :author, :word_count, 
@@ -300,5 +309,16 @@ class Article
             }
             throw $e;
         }
+    }
+
+    public function getFormattedDate( string $format = DATE_FORMAT_POST ): string
+    {
+        $date =  new DateTime($this->date);
+        return $date->format($format);
+    }
+
+    public function getUrl(): string
+    {
+        return url('article/' . $this->id);
     }
 }

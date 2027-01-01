@@ -63,7 +63,7 @@
                             </span>
 
                             <h3 class="headline headline-3 card-title">
-                                <a href="<?= url('article/'.$article->id) ?>"
+                                <a href="<?= $article->getUrl() ?>"
 
                                     class="link hover-2">
                                     <?= e($article->title) ?></a>
@@ -84,9 +84,8 @@
                                     </span>
                                 </div>
 
-                                <a href="<?= url(
-                                    'article/' . $article->id).'#comments' ?>"
-                                    class="wrapper hover-2">
+                                <a href="<?= $article->getUrl() . '#comments' ?>"
+                                   class="wrapper hover-2">
                                     <ion-icon name="chatbubble-outline" aria-hidden="true"></ion-icon>
                                     <span class="span"><?= $article->comment_count ?></span>
                                 </a>

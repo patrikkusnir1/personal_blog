@@ -29,15 +29,23 @@ class ArticleCollection
 
         return $tags_list;
     }
-    public function post_has_tags(string $tag)
+
+    /**
+     * Count articles containing a given tag
+     *
+     * @param string $tag Tag name to search for.
+     * @return int Number of articles containing the tag.
+     */
+    public function countArticlesWithTag(string $tag): int
     {
         $tag_count = 0;
-        foreach ($this->articles as $article) {
-            if (in_array($tag, $article->tags)) {
-                $tag_count++;
-            };
 
+        foreach ($this->articles as $article) {
+            if (in_array($tag, $article->tags, true)) {
+                $tag_count++;
+            }
         }
+
         return $tag_count;
     }
 

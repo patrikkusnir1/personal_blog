@@ -16,9 +16,7 @@
             
             $feature_posts = array_slice( $collection->getArticles(), 0, $articles_current_count );
 
-            foreach ($feature_posts as $article): 
-                $date = new DateTime($article->date);
-            ?>
+            foreach ($feature_posts as $article): ?>
             
             <li>
                 <article class="card feature-card">
@@ -41,7 +39,7 @@
                             </div>
                         </div>
                         <h3 class="headline headline-3">
-                            <a href="<?= url('article/'.$article->id) ?>"
+                            <a href="<?= $article->getUrl() ?>"
                                class="card-title hover-2">
                                 <?= e($article->title) ?>
                             </a>
@@ -59,11 +57,11 @@
                                         <?= e($article->author ?? 'Unknown') ?> 
                                     </p>
                                     <p class="card-subtitle">
-                                        <?= e($date->format(DATE_FORMAT_POST)) ?>
+                                        <?= e($article->getFormattedDate()) ?>
                                     </p>
                                 </div>
                             </div>
-                            <a href="<?= url('article/'.$article->id) ?>"
+                            <a href="<?= $article->getUrl() ?>"
                                class="card-btn"
                             >
                                 Read more
@@ -72,7 +70,7 @@
                     </div>
                 </article>
             </li>
-            <?php endforeach ?>
+            <?php endforeach; ?>
         </ul>
         
         <?php

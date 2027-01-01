@@ -80,17 +80,23 @@ function validate_comment_input(
 
 
 /**
- * Render a comment with its content and action buttons
+ * Render a comment with its content and action buttons.
  *
- * Generates HTML for a comment, including its author, publication date,
- * and edit/delete buttons when the comment is editable.
+ * Generates the HTML for a comment, including its author, publication date,
+ * and edit/delete controls when the comment is editable.
  *
- * @param array $comment Comment data containing its text, author and creation date.
- * @param int $article_id ID of the article to which the comment belongs
- * @param bool $is_editable Whether the current user can edit or delete comment.
+ * @param array $comment    Comment data containing its text, author and creation
+ * date.
+ * @param int   $article_id  ID of the article the comment belongs to.
+ * @param bool  $is_editable Whether the current user can edit or delete the comment.
  * @return string HTML markup representing the comment.
  */
-
+function render_comment(array $comment, int $article_id, bool $is_editable): string
+{
+    ob_start();
+    require VIEWS_PATH . '/partials/comment.php';
+    return (string) ob_get_clean();
+}
 
 
 /**

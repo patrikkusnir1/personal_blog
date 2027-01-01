@@ -75,7 +75,7 @@
 	        			<time class="card-date" 
 	        			      datetime="<?= e($article->date) ?>"
 	        			>
-	        				<?= date(DATE_FORMAT_POST, strtotime($article->date)) ?>
+	        				<?= e($article->getFormattedDate()) ?>
 	        			</time>
 	        		</div>
 	        	</div>

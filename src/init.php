@@ -38,7 +38,11 @@ require_once ROOT_PATH . '/src/functions/functions-article.php';
 // Comment helpers
 require_once ROOT_PATH . '/src/functions/functions-comment.php';
 
-require_once ROOT_PATH . '/src/functions.php';
+// Pagination helpers
+require_once ROOT_PATH . '/src/functions/functions-pagination.php';
+
+// Authorisation helpers
+require_once ROOT_PATH . '/src/functions/functions-auth.php';
 
 
 // Generate random csfr token

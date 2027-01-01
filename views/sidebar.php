@@ -38,9 +38,9 @@
                                     </p>
                                     <time 
                                         class="publish-date" 
-                                        datetime="<?= $article->date ?>"
+                                        datetime="<?= e($article->date) ?>"
                                     >
-                                    <?= $article->date ?>
+                                    <?= e($article->getFormattedDate()) ?>
                                     </time>
                                 </div>
                             </div>

@@ -50,7 +50,7 @@ function asset(string $path, string $base = BASE_URL . '/assets/'): string
  * Uses the modulo operator to cycle through the available images
  * when the index exceeds the array length.
  *
- * @param array $images Array of image paths.
+ * @param array<int, string> $images Array of image paths.
  * @param int $index Index used to select an image.
  * @return string Path to the selected image.
  *

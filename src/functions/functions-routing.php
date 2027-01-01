@@ -100,3 +100,28 @@ function validate_id_value(mixed $value): ?int
 
     return is_int($id) ? $id : null;
 }
+
+/**
+ * Render the 404 "Not Found" page and schedule a redirect.
+ *
+ * @param string $message  Message displayed on the 404 page.
+ * @param string $redirect URL to redirect the user to.
+ * @param int    $delay    Delay in seconds before redirecting.
+ * @return never
+ */
+function render_not_found(
+    string $message = 'Page not found',
+    string $redirect = BASE_URL . '/',
+    int $delay = NOT_FOUND_REDIRECT_SEC,
+): never {
+
+    http_response_code(404);
+
+    // Redirect after the specified delay
+    header("Refresh: {$delay}; url={$redirect}");
+
+    require VIEWS_PATH . '/404.php';
+
+
+    exit;
+}
