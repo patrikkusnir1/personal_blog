@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /**
  * Check whether a comment is editable by the current user.

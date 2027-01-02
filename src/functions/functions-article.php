@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /**
  * Validate article input data when creating and editing an article.

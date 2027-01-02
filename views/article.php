@@ -82,7 +82,7 @@
 	        </div>
 	        <!-- Full article body -->
 	        <div class="article-text">
-	        	<?= nl2br(e($article->longer_text)) ?>
+	        	<?= format_paragraphs($article->longer_text) ?>
 	        </div>
 		</section>
 
@@ -146,8 +146,7 @@
 					<textarea name="comment_text" placeholder="Write your comment..." 
 							  required class="input-field" rows="4" id="text-input"
 							  maxlength="<?= MAX_COMMENT_LENGTH ?>" 
-							  >
-							</textarea>
+							  ></textarea>
 					<span style="font-size: var(--fontSize-8); color: var(--text-slate-gray);">Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit.
 					</span>
 				</div>

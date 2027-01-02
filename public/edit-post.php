@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // HTML markup
 
-require_once VIEWS_PATH . '/header.php';
+require_once VIEWS_PATH . '/partials/header.php';
 ?>
 
 
@@ -194,5 +194,5 @@ require_once VIEWS_PATH . '/header.php';
     // fetch categories for footer
     $tags_array = array_column($tags, 'name');
 
-require_once VIEWS_PATH . '/footer.php';
+require_once VIEWS_PATH . '/partials/footer.php';
 ?>
